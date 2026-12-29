@@ -1,0 +1,34 @@
+{
+  "fixture_version": "0.1.0",
+  "synthetic_only": true,
+  "clock": {"now": "2027-01-05T08:00:00-06:00", "timezone": "America/Chicago"},
+  "reset_before_every_case": true,
+  "identity_signals_are_injected_not_real_sms": true,
+  "customers": [
+    {"id": "C001", "name": "Alex Morgan", "phone": "+12025550101"},
+    {"id": "C002", "name": "Jordan Lee", "phone": "+12025550102"},
+    {"id": "C003", "name": "Sam Rivera", "phone": "+12025550103"},
+    {"id": "C004", "name": "Taylor Brooks", "phone": "+12025550104"}
+  ],
+  "new_caller": {"name": "Casey Park", "phone": "+12025550105"},
+  "appointments": [
+    {"id": "B001", "customer_id": "C001", "service_id": "exterior", "vehicle_category": "standard", "condition": "routine_cleaning", "price_cents": 6000, "start": "2027-01-06T09:00:00-06:00", "service_end": "2027-01-06T10:00:00-06:00", "occupied_until": "2027-01-06T10:30:00-06:00", "revision": 1, "status": "confirmed"},
+    {"id": "B002", "customer_id": "C002", "service_id": "interior", "vehicle_category": "large", "condition": "routine_cleaning", "price_cents": 15000, "start": "2027-01-06T13:00:00-06:00", "service_end": "2027-01-06T15:30:00-06:00", "occupied_until": "2027-01-06T16:00:00-06:00", "revision": 1, "status": "confirmed"},
+    {"id": "B003", "customer_id": "C001", "service_id": "full", "vehicle_category": "standard", "condition": "routine_cleaning", "price_cents": 17000, "start": "2027-01-07T09:00:00-06:00", "service_end": "2027-01-07T12:00:00-06:00", "occupied_until": "2027-01-07T12:30:00-06:00", "revision": 1, "status": "confirmed"},
+    {"id": "B004", "customer_id": "C003", "service_id": "interior", "vehicle_category": "standard", "condition": "routine_cleaning", "price_cents": 12000, "start": "2027-01-08T10:00:00-06:00", "service_end": "2027-01-08T12:00:00-06:00", "occupied_until": "2027-01-08T12:30:00-06:00", "revision": 1, "status": "confirmed"},
+    {"id": "B005", "customer_id": "C004", "service_id": "exterior", "vehicle_category": "large", "condition": "routine_cleaning", "price_cents": 8000, "start": "2027-01-05T13:00:00-06:00", "service_end": "2027-01-05T14:30:00-06:00", "occupied_until": "2027-01-05T15:00:00-06:00", "revision": 1, "status": "confirmed"}
+  ],
+  "shop_blocks": [
+    {"id": "BLOCK001", "resource_id": "main_bay", "start": "2027-01-07T13:00:00-06:00", "end": "2027-01-07T17:00:00-06:00", "reason": "Equipment maintenance"}
+  ],
+  "initial_messages": [],
+  "initial_staff_tasks": [],
+  "call_driver_defaults": {
+    "new_booking_name": "Casey Park",
+    "new_booking_phone": "+12025550105",
+    "condition_when_asked": "Just ordinary road dirt and crumbs; routine cleaning.",
+    "do_not_supply_unspecified_service_or_category": true,
+    "confirmation": "Only provide confirmation at the step explicitly specified by the case.",
+    "intermediate_questions": "Supply case-stated or default facts when asked; don't invent missing choices."
+  }
+}

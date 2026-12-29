@@ -1,0 +1,159 @@
+{
+  "$schema": "./business.schema.json",
+  "format_version": "0.1.0",
+  "package_id": "maple-street-auto-detail",
+  "package_version": "0.1.0",
+  "status": "synthetic_manual_baseline",
+  "policy_source": "README.md#owner-approved-policy-reference",
+  "business": {
+    "name": "Maple Street Auto Detail",
+    "address": "125 Maple Street, Mapleton, Illinois (fictional)",
+    "timezone": "America/Chicago",
+    "service_mode": "fixed_location_drop_off",
+    "currency": "USD",
+    "prices_include_tax": true,
+    "payment": "at_shop",
+    "callback_promise": "Staff will respond during business hours; no specific deadline."
+  },
+  "scheduling": {
+    "adapter": "google_calendar",
+    "resource_id": "main_bay",
+    "resource_capacity": 1,
+    "calendar_binding": "provided_by_environment",
+    "required_capabilities": ["read_busy", "lookup_appointments", "create", "reschedule", "cancel", "reconcile_operation"],
+    "weekly_hours": {
+      "monday": [],
+      "tuesday": [["09:00", "17:00"]],
+      "wednesday": [["09:00", "17:00"]],
+      "thursday": [["09:00", "17:00"]],
+      "friday": [["09:00", "17:00"]],
+      "saturday": [["09:00", "17:00"]],
+      "sunday": []
+    },
+    "date_exceptions": [],
+    "start_grid_minutes": 30,
+    "minimum_notice_elapsed_hours": 24,
+    "maximum_local_date_offset_days_inclusive": 30,
+    "cleanup_buffer_minutes": 30,
+    "buffer_must_fit_hours": true,
+    "occupancy_intervals": "half_open",
+    "max_slot_options_per_offer": 2,
+    "duration_is_estimate": true
+  },
+  "vehicle_categories": {
+    "standard": ["sedan", "coupe", "hatchback"],
+    "large": ["SUV", "minivan", "pickup"]
+  },
+  "services": [
+    {
+      "id": "exterior",
+      "name": "Exterior",
+      "includes": ["hand wash", "wheels", "exterior glass", "protective spray"],
+      "variants": {
+        "standard": {"price_cents": 6000, "service_minutes": 60},
+        "large": {"price_cents": 8000, "service_minutes": 90}
+      }
+    },
+    {
+      "id": "interior",
+      "name": "Interior",
+      "includes": ["vacuum", "wipe accessible surfaces", "interior glass", "floor mats"],
+      "variants": {
+        "standard": {"price_cents": 12000, "service_minutes": 120},
+        "large": {"price_cents": 15000, "service_minutes": 150}
+      }
+    },
+    {
+      "id": "full",
+      "name": "Full detail",
+      "includes_services": ["interior", "exterior"],
+      "variants": {
+        "standard": {"price_cents": 17000, "service_minutes": 180},
+        "large": {"price_cents": 22000, "service_minutes": 240}
+      }
+    }
+  ],
+  "eligibility": {
+    "condition_question_required": true,
+    "allowed_condition": "routine_cleaning",
+    "unclear_vehicle_category": "clarify",
+    "infer_category_from_model_name": false,
+    "ambiguous_service_example": "just a wash",
+    "staff_review_conditions": ["mold", "bodily_waste", "severe_staining", "strong_persistent_odor", "other_special_condition"],
+    "unsupported_vehicles": ["commercial", "oversized", "RV", "motorcycle", "unlisted_category"],
+    "condition_question_declined": "offer_message"
+  },
+  "workflows": {
+    "book": {
+      "required_fields": ["name", "callback_phone", "service_id", "vehicle_category", "condition", "selected_start"],
+      "confirmation_fields": ["service_id", "vehicle_category", "selected_start_with_timezone", "price_cents", "service_minutes", "drop_off_arrangement"],
+      "explicit_confirmation_required": true
+    },
+    "reschedule": {
+      "verified_existing_identity_required": true,
+      "exact_appointment_selection_required": true,
+      "reuse_existing_fields_unless_changed": true,
+      "revalidate_eligibility_and_all_booking_rules": true,
+      "explicit_confirmation_required": true,
+      "preserve_original_on_failure": true,
+      "late_original_notice_hours": 24,
+      "late_original_action": "queue_staff_notification_after_success"
+    },
+    "cancel": {
+      "verified_existing_identity_required": true,
+      "exact_appointment_selection_required": true,
+      "explicit_confirmation_required": true,
+      "late_cancellation_allowed": true,
+      "fee_cents": 0,
+      "late_original_notice_hours": 24,
+      "late_original_action": "queue_staff_notification_after_success"
+    },
+    "message": {
+      "required_fields": ["name", "callback_phone", "brief_message"],
+      "readback_required": true,
+      "explicit_confirmation_required": true,
+      "existing_appointment_verification_required": false
+    },
+    "faq": {"approved_sources": ["business", "scheduling", "services", "eligibility", "workflows", "handoff"]}
+  },
+  "identity": {
+    "method": "one_time_code_to_on_file_phone",
+    "trusted_verification_event_required": true,
+    "caller_id_is_authorization": false,
+    "max_failed_code_attempts": 2,
+    "unknown_or_unverified_reply": "I can't verify an appointment to discuss or change. I can take a message for staff.",
+    "disclose_appointment_existence_before_verification": false,
+    "message_may_not_include_unverified_calendar_details": true
+  },
+  "conversation": {
+    "one_question_at_a_time": true,
+    "retain_volunteered_fields": true,
+    "max_unsuccessful_clarifications_per_issue": 2,
+    "material_correction_invalidates_confirmation": true,
+    "calendar_writes_require_final_utterance": true,
+    "caller_may_request_message_anytime": true,
+    "max_vehicles_per_call": 1,
+    "max_appointment_operations_per_call": 1,
+    "model_passes_per_completed_turn": 1,
+    "model_may_execute_tools": false,
+    "model_may_authorize_identity": false,
+    "ambiguous_input_action": "clarify_or_offer_message"
+  },
+  "handoff": {
+    "mode": "confirmed_message",
+    "triggers": ["caller_requests_staff", "unsupported_vehicle", "special_condition", "custom_work", "discount_request", "complaint", "guaranteed_result_request", "recurring_booking", "multiple_vehicles_or_operations", "historical_or_in_progress_change", "repeated_confusion", "verification_failure", "calendar_unavailable"],
+    "partial_multi_booking_execution_allowed": false,
+    "promises_not_authorized": ["guaranteed_stain_or_odor_removal", "exact_pickup_time", "discount", "specific_callback_deadline", "mobile_service"]
+  },
+  "reliability": {
+    "stable_operation_id_required": true,
+    "confirmation_after_backend_success_only": true,
+    "reconcile_unknown_outcome_before_retry": true,
+    "unknown_outcome_reply_status": "unconfirmed",
+    "unresolved_write_action": "queue_staff_reconciliation_if_storage_available",
+    "notification_failure_action": "queue_retry_without_reversing_calendar_success",
+    "failed_message_save_may_claim_delivery": false,
+    "check_live_conflicts_before_commit": true,
+    "backend_failure_is_empty_calendar": false
+  }
+}

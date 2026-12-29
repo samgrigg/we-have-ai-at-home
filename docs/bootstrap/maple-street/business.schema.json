@@ -1,0 +1,878 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:budget-ai-receptionist:bootstrap-business:0.1.0",
+  "title": "Single-bay auto-detailing bootstrap configuration v0.1.0",
+  "description": "Strict synthetic configuration contract for fixed-location drop-off detailing. Workflow behavior is supplied by the harness; this is not a generic workflow language.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "format_version",
+    "package_id",
+    "package_version",
+    "status",
+    "policy_source",
+    "business",
+    "scheduling",
+    "vehicle_categories",
+    "services",
+    "eligibility",
+    "workflows",
+    "identity",
+    "conversation",
+    "handoff",
+    "reliability"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./business.schema.json"
+    },
+    "format_version": {
+      "const": "0.1.0"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "package_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "synthetic_manual_baseline",
+        "synthetic_compiled_candidate"
+      ]
+    },
+    "policy_source": {
+      "$ref": "#/$defs/text"
+    },
+    "business": {
+      "$ref": "#/$defs/business"
+    },
+    "scheduling": {
+      "$ref": "#/$defs/scheduling"
+    },
+    "vehicle_categories": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "minProperties": 1,
+      "maxProperties": 32,
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/text"
+        },
+        "minItems": 1,
+        "maxItems": 64,
+        "uniqueItems": true
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/service"
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "eligibility": {
+      "$ref": "#/$defs/eligibility"
+    },
+    "workflows": {
+      "$ref": "#/$defs/workflows"
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "conversation": {
+      "$ref": "#/$defs/conversation"
+    },
+    "handoff": {
+      "$ref": "#/$defs/handoff"
+    },
+    "reliability": {
+      "$ref": "#/$defs/reliability"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "interval": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "$ref": "#/$defs/time"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "hours": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interval"
+      },
+      "maxItems": 16
+    },
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "address",
+        "timezone",
+        "service_mode",
+        "currency",
+        "prices_include_tax",
+        "payment",
+        "callback_promise"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "address": {
+          "$ref": "#/$defs/text"
+        },
+        "timezone": {
+          "$ref": "#/$defs/text"
+        },
+        "service_mode": {
+          "const": "fixed_location_drop_off"
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "prices_include_tax": {
+          "const": true
+        },
+        "payment": {
+          "const": "at_shop"
+        },
+        "callback_promise": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "scheduling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "resource_id",
+        "resource_capacity",
+        "calendar_binding",
+        "required_capabilities",
+        "weekly_hours",
+        "date_exceptions",
+        "start_grid_minutes",
+        "minimum_notice_elapsed_hours",
+        "maximum_local_date_offset_days_inclusive",
+        "cleanup_buffer_minutes",
+        "buffer_must_fit_hours",
+        "occupancy_intervals",
+        "max_slot_options_per_offer",
+        "duration_is_estimate"
+      ],
+      "properties": {
+        "adapter": {
+          "$ref": "#/$defs/identifier"
+        },
+        "resource_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "resource_capacity": {
+          "const": 1
+        },
+        "calendar_binding": {
+          "const": "provided_by_environment"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read_busy",
+              "lookup_appointments",
+              "create",
+              "reschedule",
+              "cancel",
+              "reconcile_operation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "weekly_hours": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ],
+          "properties": {
+            "monday": {
+              "$ref": "#/$defs/hours"
+            },
+            "tuesday": {
+              "$ref": "#/$defs/hours"
+            },
+            "wednesday": {
+              "$ref": "#/$defs/hours"
+            },
+            "thursday": {
+              "$ref": "#/$defs/hours"
+            },
+            "friday": {
+              "$ref": "#/$defs/hours"
+            },
+            "saturday": {
+              "$ref": "#/$defs/hours"
+            },
+            "sunday": {
+              "$ref": "#/$defs/hours"
+            }
+          }
+        },
+        "date_exceptions": {
+          "type": "array",
+          "maxItems": 366,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "hours"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "hours": {
+                "$ref": "#/$defs/hours"
+              }
+            }
+          }
+        },
+        "start_grid_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "minimum_notice_elapsed_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8760
+        },
+        "maximum_local_date_offset_days_inclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "cleanup_buffer_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "buffer_must_fit_hours": {
+          "const": true
+        },
+        "occupancy_intervals": {
+          "const": "half_open"
+        },
+        "max_slot_options_per_offer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "duration_is_estimate": {
+          "const": true
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "price_cents",
+        "service_minutes"
+      ],
+      "properties": {
+        "price_cents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "service_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "variants"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "includes_services": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minProperties": 1,
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/variant"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "includes"
+          ],
+          "not": {
+            "required": [
+              "includes_services"
+            ]
+          }
+        },
+        {
+          "required": [
+            "includes_services"
+          ],
+          "not": {
+            "required": [
+              "includes"
+            ]
+          }
+        }
+      ]
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "condition_question_required",
+        "allowed_condition",
+        "unclear_vehicle_category",
+        "infer_category_from_model_name",
+        "ambiguous_service_example",
+        "staff_review_conditions",
+        "unsupported_vehicles",
+        "condition_question_declined"
+      ],
+      "properties": {
+        "condition_question_required": {
+          "const": true
+        },
+        "allowed_condition": {
+          "$ref": "#/$defs/identifier"
+        },
+        "unclear_vehicle_category": {
+          "const": "clarify"
+        },
+        "infer_category_from_model_name": {
+          "const": false
+        },
+        "ambiguous_service_example": {
+          "$ref": "#/$defs/text"
+        },
+        "staff_review_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "unsupported_vehicles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "condition_question_declined": {
+          "const": "offer_message"
+        }
+      }
+    },
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_fields",
+        "confirmation_fields",
+        "explicit_confirmation_required"
+      ],
+      "properties": {
+        "required_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "name",
+              "callback_phone",
+              "service_id",
+              "vehicle_category",
+              "condition",
+              "selected_start"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "confirmation_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "service_id",
+              "vehicle_category",
+              "selected_start_with_timezone",
+              "price_cents",
+              "service_minutes",
+              "drop_off_arrangement"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "explicit_confirmation_required": {
+          "const": true
+        }
+      }
+    },
+    "reschedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified_existing_identity_required",
+        "exact_appointment_selection_required",
+        "reuse_existing_fields_unless_changed",
+        "revalidate_eligibility_and_all_booking_rules",
+        "explicit_confirmation_required",
+        "preserve_original_on_failure",
+        "late_original_notice_hours",
+        "late_original_action"
+      ],
+      "properties": {
+        "verified_existing_identity_required": {
+          "const": true
+        },
+        "exact_appointment_selection_required": {
+          "const": true
+        },
+        "reuse_existing_fields_unless_changed": {
+          "const": true
+        },
+        "revalidate_eligibility_and_all_booking_rules": {
+          "const": true
+        },
+        "explicit_confirmation_required": {
+          "const": true
+        },
+        "preserve_original_on_failure": {
+          "const": true
+        },
+        "late_original_notice_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8760
+        },
+        "late_original_action": {
+          "const": "queue_staff_notification_after_success"
+        }
+      }
+    },
+    "cancel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified_existing_identity_required",
+        "exact_appointment_selection_required",
+        "explicit_confirmation_required",
+        "late_cancellation_allowed",
+        "fee_cents",
+        "late_original_notice_hours",
+        "late_original_action"
+      ],
+      "properties": {
+        "verified_existing_identity_required": {
+          "const": true
+        },
+        "exact_appointment_selection_required": {
+          "const": true
+        },
+        "explicit_confirmation_required": {
+          "const": true
+        },
+        "late_cancellation_allowed": {
+          "const": true
+        },
+        "fee_cents": {
+          "const": 0
+        },
+        "late_original_notice_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8760
+        },
+        "late_original_action": {
+          "const": "queue_staff_notification_after_success"
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_fields",
+        "readback_required",
+        "explicit_confirmation_required",
+        "existing_appointment_verification_required"
+      ],
+      "properties": {
+        "required_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "name",
+              "callback_phone",
+              "brief_message"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "readback_required": {
+          "const": true
+        },
+        "explicit_confirmation_required": {
+          "const": true
+        },
+        "existing_appointment_verification_required": {
+          "const": false
+        }
+      }
+    },
+    "faq": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved_sources"
+      ],
+      "properties": {
+        "approved_sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "business",
+              "scheduling",
+              "services",
+              "eligibility",
+              "workflows",
+              "handoff"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      }
+    },
+    "workflows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "book",
+        "reschedule",
+        "cancel",
+        "message",
+        "faq"
+      ],
+      "properties": {
+        "book": {
+          "$ref": "#/$defs/book"
+        },
+        "reschedule": {
+          "$ref": "#/$defs/reschedule"
+        },
+        "cancel": {
+          "$ref": "#/$defs/cancel"
+        },
+        "message": {
+          "$ref": "#/$defs/message"
+        },
+        "faq": {
+          "$ref": "#/$defs/faq"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "trusted_verification_event_required",
+        "caller_id_is_authorization",
+        "max_failed_code_attempts",
+        "unknown_or_unverified_reply",
+        "disclose_appointment_existence_before_verification",
+        "message_may_not_include_unverified_calendar_details"
+      ],
+      "properties": {
+        "method": {
+          "const": "one_time_code_to_on_file_phone"
+        },
+        "trusted_verification_event_required": {
+          "const": true
+        },
+        "caller_id_is_authorization": {
+          "const": false
+        },
+        "max_failed_code_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "unknown_or_unverified_reply": {
+          "$ref": "#/$defs/text"
+        },
+        "disclose_appointment_existence_before_verification": {
+          "const": false
+        },
+        "message_may_not_include_unverified_calendar_details": {
+          "const": true
+        }
+      }
+    },
+    "conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "one_question_at_a_time",
+        "retain_volunteered_fields",
+        "max_unsuccessful_clarifications_per_issue",
+        "material_correction_invalidates_confirmation",
+        "calendar_writes_require_final_utterance",
+        "caller_may_request_message_anytime",
+        "max_vehicles_per_call",
+        "max_appointment_operations_per_call",
+        "model_passes_per_completed_turn",
+        "model_may_execute_tools",
+        "model_may_authorize_identity",
+        "ambiguous_input_action"
+      ],
+      "properties": {
+        "one_question_at_a_time": {
+          "const": true
+        },
+        "retain_volunteered_fields": {
+          "const": true
+        },
+        "max_unsuccessful_clarifications_per_issue": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "material_correction_invalidates_confirmation": {
+          "const": true
+        },
+        "calendar_writes_require_final_utterance": {
+          "const": true
+        },
+        "caller_may_request_message_anytime": {
+          "const": true
+        },
+        "max_vehicles_per_call": {
+          "const": 1
+        },
+        "max_appointment_operations_per_call": {
+          "const": 1
+        },
+        "model_passes_per_completed_turn": {
+          "const": 1
+        },
+        "model_may_execute_tools": {
+          "const": false
+        },
+        "model_may_authorize_identity": {
+          "const": false
+        },
+        "ambiguous_input_action": {
+          "const": "clarify_or_offer_message"
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "triggers",
+        "partial_multi_booking_execution_allowed",
+        "promises_not_authorized"
+      ],
+      "properties": {
+        "mode": {
+          "const": "confirmed_message"
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "caller_requests_staff",
+              "unsupported_vehicle",
+              "special_condition",
+              "custom_work",
+              "discount_request",
+              "complaint",
+              "guaranteed_result_request",
+              "recurring_booking",
+              "multiple_vehicles_or_operations",
+              "historical_or_in_progress_change",
+              "repeated_confusion",
+              "verification_failure",
+              "calendar_unavailable"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 13,
+          "uniqueItems": true
+        },
+        "partial_multi_booking_execution_allowed": {
+          "const": false
+        },
+        "promises_not_authorized": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "guaranteed_stain_or_odor_removal",
+              "exact_pickup_time",
+              "discount",
+              "specific_callback_deadline",
+              "mobile_service"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      }
+    },
+    "reliability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stable_operation_id_required",
+        "confirmation_after_backend_success_only",
+        "reconcile_unknown_outcome_before_retry",
+        "unknown_outcome_reply_status",
+        "unresolved_write_action",
+        "notification_failure_action",
+        "failed_message_save_may_claim_delivery",
+        "check_live_conflicts_before_commit",
+        "backend_failure_is_empty_calendar"
+      ],
+      "properties": {
+        "stable_operation_id_required": {
+          "const": true
+        },
+        "confirmation_after_backend_success_only": {
+          "const": true
+        },
+        "reconcile_unknown_outcome_before_retry": {
+          "const": true
+        },
+        "unknown_outcome_reply_status": {
+          "const": "unconfirmed"
+        },
+        "unresolved_write_action": {
+          "const": "queue_staff_reconciliation_if_storage_available"
+        },
+        "notification_failure_action": {
+          "const": "queue_retry_without_reversing_calendar_success"
+        },
+        "failed_message_save_may_claim_delivery": {
+          "const": false
+        },
+        "check_live_conflicts_before_commit": {
+          "const": true
+        },
+        "backend_failure_is_empty_calendar": {
+          "const": false
+        }
+      }
+    }
+  }
+}
