@@ -9,12 +9,12 @@ from pathlib import Path
 from time import perf_counter
 
 from openai import APIError
+from receptionist.interpret import Interpretation, InterpretationError
+from receptionist.model_interpreter import ModelInterpreter
 
 from experiments.fresh_calls_v1.rerun import check_inputs, fingerprint
 from experiments.fresh_calls_v1.run import HERE as ORIGINAL
 from experiments.fresh_calls_v1.run import ROOT, run_call, score_call
-from receptionist.interpret import Interpretation, InterpretationError
-from receptionist.model_interpreter import ModelInterpreter
 from scripts.validate_bootstrap import load_json
 
 HERE = Path(__file__).resolve().parent
@@ -144,7 +144,7 @@ def business_score(case, execution, *, effort):
 
 def source_hashes():
     hashes = fingerprint()
-    paths = [Path(__file__), ROOT / "tests/test_reasoning_comparison.py"]
+    paths = [Path(__file__), ROOT / "apps/b2b-agent/tests/test_reasoning_comparison.py"]
     paths += [path for path in (ORIGINAL / "reruns/post-fixes-v3").iterdir() if path.is_file()]
     hashes.update(
         {str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in paths}

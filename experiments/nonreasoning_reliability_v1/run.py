@@ -7,11 +7,12 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
+from receptionist.model_interpreter import ModelInterpreter
+
 from experiments.fresh_calls_v1.rerun import check_inputs, fingerprint
 from experiments.fresh_calls_v1.run import HERE as ORIGINAL
 from experiments.fresh_calls_v1.run import ROOT, run_call, score_call, summarize
 from experiments.reasoning_comparison_v1.run import ComparisonInterpreter
-from receptionist.model_interpreter import ModelInterpreter
 from scripts.validate_bootstrap import load_json
 
 HERE = Path(__file__).resolve().parent
@@ -22,9 +23,9 @@ def hashes():
         Path(__file__),
         HERE / "variants.json",
         ROOT / "experiments/reasoning_comparison_v1/run.py",
-        ROOT / "tests/test_nonreasoning_reliability.py",
-        ROOT / "tests/test_model_conversation_live.py",
-        ROOT / "tests/test_reasoning_comparison.py",
+        ROOT / "apps/b2b-agent/tests/test_nonreasoning_reliability.py",
+        ROOT / "apps/b2b-agent/tests/test_model_conversation_live.py",
+        ROOT / "apps/b2b-agent/tests/test_reasoning_comparison.py",
     ]
     return fingerprint() | {
         str(p.relative_to(ROOT)): sha256(p.read_bytes()).hexdigest() for p in paths

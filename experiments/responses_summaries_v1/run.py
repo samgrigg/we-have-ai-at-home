@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from openai import APIError
+from receptionist.model_interpreter import ModelInterpreter
 
 from experiments.fresh_calls_v1.rerun import check_inputs
 from experiments.fresh_calls_v1.run import HERE as ORIGINAL
@@ -18,7 +19,6 @@ from experiments.reasoning_comparison_v1.run import (
     business_score,
     source_hashes,
 )
-from receptionist.model_interpreter import ModelInterpreter
 from scripts.validate_bootstrap import load_json
 
 HERE = Path(__file__).resolve().parent
@@ -132,7 +132,7 @@ class ResponsesSummaryInterpreter(ComparisonInterpreter):
 
 def fingerprints():
     hashes = source_hashes()
-    paths = [Path(__file__), ROOT / "tests/test_responses_summaries.py"]
+    paths = [Path(__file__), ROOT / "apps/b2b-agent/tests/test_responses_summaries.py"]
     paths += [
         path
         for path in (ROOT / "experiments/reasoning_comparison_v1").rglob("*")

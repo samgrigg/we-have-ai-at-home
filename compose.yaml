@@ -1,5 +1,7 @@
 x-app: &app
-  build: .
+  build:
+    context: .
+    dockerfile: apps/bridget/Dockerfile
   environment: &environment
     DATABASE_URL: postgresql://household:household-local-only@postgres:5432/household
     FAMILY_ALLOWED_EMAILS: ${FAMILY_ALLOWED_EMAILS:?Set five FAMILY_ALLOWED_EMAILS in .env}

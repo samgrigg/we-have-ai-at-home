@@ -103,7 +103,7 @@ class LocalTraceInterpreter(ComparisonInterpreter):
 
 def preserved_hashes():
     hashes = fingerprints()
-    paths = [Path(__file__), ROOT / "tests/test_open_weight_traces.py"]
+    paths = [Path(__file__), ROOT / "apps/b2b-agent/tests/test_open_weight_traces.py"]
     paths += [
         path
         for path in (ROOT / "experiments/responses_summaries_v1").rglob("*")

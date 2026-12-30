@@ -24,7 +24,7 @@ Google account, or outbound Twilio API calls.
 1. Install locked development dependencies:
 
    ```sh
-   uv sync --frozen --default-index https://pypi.org/simple
+   uv sync --frozen --all-packages --default-index https://pypi.org/simple
    ```
 
 2. Start an HTTPS tunnel to **port 8002**. For example, after installing and authenticating
@@ -37,12 +37,12 @@ Google account, or outbound Twilio API calls.
    Any tunnel that forwards paths/query strings and returns TwiML without an interstitial
    is suitable. Keep it running throughout calls.
 
-3. Add [the phone environment settings](../../../.env.phone.example) to your existing
-   ignored `.env`, preserving `OPENAI_API_KEY`. Fill in:
+3. Add [the phone environment settings](../../../apps/b2b-agent/.env.example) to your existing
+   ignored `apps/b2b-agent/.env`, preserving `OPENAI_API_KEY`. Fill in:
 
    - `TWILIO_ACCOUNT_SID`: the project that owns the number.
    - `TWILIO_AUTH_TOKEN`: that project's actual Auth Token, not Test Credentials or an
-     API-key secret. Keep it in `.env`; do not paste it into chat or a URL.
+     API-key secret. Keep it in the app-local `.env`; do not paste it into chat or a URL.
    - `TWILIO_PHONE_NUMBER`: your Twilio number, including `+` and country code.
    - `PHONE_PUBLIC_BASE_URL`: just the tunnel HTTPS origin, such as
      `https://your-tunnel.example`, without `/voice/incoming`.
@@ -61,7 +61,7 @@ Google account, or outbound Twilio API calls.
    ```
 
    Use exactly **one worker**, without `--reload`. Restarting resets appointments and
-   conversations. If the tunnel origin changes, update `.env`, the Twilio URLs, and
+   conversations. If the tunnel origin changes, update `apps/b2b-agent/.env`, the Twilio URLs, and
    restart the app.
 
 5. On the Twilio number's Voice configuration, select **Webhook / HTTP POST**:
@@ -192,14 +192,14 @@ receive a busy message. Snapshot files remain until removed.
 Offline tests make no external requests:
 
 ```sh
-.venv/bin/python -m pytest -q tests/test_receptionist_phone.py
+.venv/bin/python -m pytest -q apps/b2b-agent/tests/test_receptionist_phone.py
 ```
 
 An opt-in local test exercises the actual model through signed synthetic webhooks. It
 makes billable OpenAI requests but no real phone calls:
 
 ```sh
-RUN_LIVE_MODEL_TESTS=1 .venv/bin/python -m pytest -q tests/test_phone_model_live.py
+RUN_LIVE_MODEL_TESTS=1 .venv/bin/python -m pytest -q apps/b2b-agent/tests/test_phone_model_live.py
 ```
 
 Local tests validate the adapter and engine. Trial entitlements, public connectivity,

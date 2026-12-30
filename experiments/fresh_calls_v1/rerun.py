@@ -7,8 +7,10 @@ from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
-from experiments.fresh_calls_v1.run import HERE, ROOT, run_call, score_call, summarize
+import receptionist
 from receptionist.model_interpreter import ModelInterpreter
+
+from experiments.fresh_calls_v1.run import HERE, ROOT, run_call, score_call, summarize
 from scripts.validate_bootstrap import load_json
 
 PRESERVED = (
@@ -30,8 +32,13 @@ def digest(path):
 
 def fingerprint():
     paths = [HERE / name for name in PRESERVED]
-    paths += sorted((ROOT / "receptionist").glob("*.py"))
-    paths += [Path(__file__), ROOT / "scripts/validate_bootstrap.py"]
+    paths += sorted(Path(receptionist.__file__).parent.glob("*.py"))
+    paths += [
+        Path(__file__),
+        ROOT / "scripts/validate_bootstrap.py",
+        ROOT / "apps/b2b-agent/pyproject.toml",
+        ROOT / "uv.lock",
+    ]
     original = load_json(HERE / "manifest.json")
     paths += [ROOT / original[key + "_path"] for key in ("config", "fixtures")]
     return {str(path.relative_to(ROOT)): digest(path) for path in paths}

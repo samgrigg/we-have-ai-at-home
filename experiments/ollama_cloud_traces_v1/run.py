@@ -101,7 +101,7 @@ class CloudTraceInterpreter(ComparisonInterpreter):
 
 def hashes():
     result = preserved_hashes()
-    paths = [Path(__file__), ROOT / "tests/test_ollama_cloud_traces.py"]
+    paths = [Path(__file__), ROOT / "apps/b2b-agent/tests/test_ollama_cloud_traces.py"]
     paths += [
         path
         for path in (ROOT / "experiments/open_weight_traces_v1").rglob("*")
