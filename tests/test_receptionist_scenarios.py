@@ -71,6 +71,8 @@ def test_cli_suite_writes_reports_and_returns_failure_for_a_bad_expectation(tmp_
             "-m",
             "receptionist",
             "--suite",
+            "--interpreter",
+            "rules",
             "--calls",
             str(source),
             "--report",
@@ -91,7 +93,7 @@ def test_interactive_cli_can_complete_a_text_booking():
     import sys
 
     result = subprocess.run(
-        [sys.executable, "-m", "receptionist", "--interactive"],
+        [sys.executable, "-m", "receptionist", "--interactive", "--interpreter", "rules"],
         input=(
             "Exterior for my sedan, routine dirt, January 8 at 1 p.m.\n"
             "Casey Park\n202-555-0105\nYes, book it.\n"

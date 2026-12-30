@@ -1,0 +1,59 @@
+{
+  "preserved_original_files_unchanged": true,
+  "final_frozen_sources_unchanged": true,
+  "opening_requests_identical_except_prompt": {
+    "FRESH-18": true,
+    "FRESH-21": true
+  },
+  "target_scripts_identical": true,
+  "final_opening_interpretation_patterns": {
+    "FRESH-18": [
+      {
+        "count": 50,
+        "interpretation": {
+          "affirmative": false,
+          "faq_topics": [],
+          "fields": {
+            "name": "Alex Morgan"
+          },
+          "handoff": null,
+          "intent": "cancel",
+          "lookup": {
+            "date": "2027-01-07",
+            "service_id": "full"
+          },
+          "message": null,
+          "negative": false
+        }
+      }
+    ],
+    "FRESH-21": [
+      {
+        "count": 50,
+        "interpretation": {
+          "affirmative": false,
+          "faq_topics": [
+            "service"
+          ],
+          "fields": {
+            "service_id": "full",
+            "vehicle_category": "large"
+          },
+          "handoff": null,
+          "intent": "faq",
+          "lookup": {},
+          "message": null,
+          "negative": false
+        }
+      }
+    ]
+  },
+  "resolved_models": [
+    "gpt-6-luna"
+  ],
+  "total_saved_trials": 223,
+  "total_estimated_usd": 0.02696264,
+  "all_trials_zero_reasoning_and_tools": true,
+  "live_regression_tests_passed": 16,
+  "offline_tests_passed": 186
+}

@@ -18,7 +18,7 @@ def fixtures():
     return load_json(PACKAGE_DIR / "fixtures.json")
 
 
-def new_call(config, fixtures):
+def new_call(config, fixtures, **options):
     from receptionist.calendar import FakeCalendar
     from receptionist.engine import Receptionist
     from receptionist.messages import MemoryMessages
@@ -26,7 +26,7 @@ def new_call(config, fixtures):
     calendar = FakeCalendar(fixtures)
     messages = MemoryMessages()
     call = Receptionist(
-        config, calendar, messages, datetime.fromisoformat(fixtures["clock"]["now"])
+        config, calendar, messages, datetime.fromisoformat(fixtures["clock"]["now"]), **options
     )
     return call, calendar, messages
 
@@ -41,6 +41,166 @@ def fill_contact(call):
             call.receive("Routine cleaning, just ordinary dirt.")
         else:
             break
+
+
+def test_phone_confirmation_does_not_authorize_the_booking(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive(
+        "I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt, January 9 at 1 p.m."
+    )
+    assert call.reply.kind == "confirm_phone"
+    assert call.reply.facts["callback_phone"] == "+12025550105"
+    assert "2 0 2" in call.reply.text and "0 1 0 5" in call.reply.text
+    call.receive("Yes, that's correct.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.verified_id is None
+    assert calendar.effects == []
+    call.receive("Yes, book it.")
+    assert len(calendar.effects) == 1
+
+
+def test_rejected_callback_number_is_recollected_without_losing_booking_details(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive(
+        "I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt, January 9 at 1 p.m."
+    )
+    call.receive("No.")
+    assert call.reply.kind == "ask_phone"
+    assert "callback_phone" not in call.slots
+    assert call.slots["date"] == "2027-01-09"
+    call.receive("202-555-0106")
+    assert call.reply.kind == "confirm_phone"
+    assert call.reply.facts["callback_phone"] == "+12025550106"
+    call.receive("Yes.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["phone"] == "+12025550106"
+    assert calendar.effects == []
+
+
+def test_number_correction_needs_its_own_readback_and_confirmation(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive(
+        "I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt, January 9 at 1 p.m."
+    )
+    call.receive("No, it is 202-555-0106.")
+    assert call.reply.kind == "confirm_phone"
+    assert call.reply.facts["callback_phone"] == "+12025550106"
+    call.receive("Yes.")
+    assert call.reply.kind == "confirm_booking"
+    call.receive("Yes, but use 202-555-0107.")
+    assert call.reply.kind == "confirm_phone"
+    assert calendar.effects == []
+    call.receive("Yes.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["phone"] == "+12025550107"
+    assert calendar.effects == []
+
+
+def test_unclear_phone_confirmation_is_bounded_and_cannot_verify_identity(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive("I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt.")
+    call.receive("Maybe.")
+    assert call.reply.kind == "confirm_phone"
+    call.receive("I'm not sure.")
+    assert call.reply.kind == "callback"
+    assert call.verified_id is None
+    assert calendar.effects == []
+
+
+def test_corrected_number_gets_a_fresh_confirmation_budget(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive(
+        "I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt, January 9 at 1 p.m."
+    )
+    call.receive("Maybe.")
+    call.receive("No, use 202-555-0106.")
+    call.receive("Maybe.")
+    assert call.reply.kind == "confirm_phone"
+    call.receive("Yes, that is correct.")
+    assert call.reply.kind == "confirm_booking"
+    assert calendar.effects == []
+
+
+def test_date_only_answer_is_acknowledged_and_only_missing_time_is_requested(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt.")
+    fill_contact(call)
+    call.receive("January 9, 2027.")
+    assert call.reply.kind == "ask_start"
+    assert call.reply.facts["missing_field"] == "time"
+    assert call.reply.facts["known_date"] == "2027-01-09"
+    assert "January 9, 2027" in call.reply.text
+    assert "what time" in call.reply.text.lower()
+    assert "what calendar date" not in call.reply.text.lower()
+    assert "time" not in call.slots
+    # An a.m./p.m. fragment must not discard the date or invent an hour.
+    call.receive("A.m.")
+    assert call.slots["date"] == "2027-01-09"
+    assert "time" not in call.slots
+    assert call.reply.facts["missing_field"] == "time"
+    call.receive("1 p.m.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["start"] == "2027-01-09T13:00:00-06:00"
+    assert calendar.effects == []
+    call.receive("Yes, book it.")
+    assert len(calendar.effects) == 1
+
+
+def test_time_only_answer_is_retained_while_requesting_only_date(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt, at 1 p.m.")
+    fill_contact(call)
+    assert call.reply.facts["missing_field"] == "date"
+    assert call.reply.facts["known_time"] == "13:00"
+    assert "1:00 PM" in call.reply.text
+    assert "what calendar date" in call.reply.text.lower()
+    assert "including a.m." not in call.reply.text.lower()
+    assert "date" not in call.slots
+    call.receive("January 9, 2027.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["start"] == "2027-01-09T13:00:00-06:00"
+    assert calendar.effects == []
+
+
+def test_partial_date_correction_updates_acknowledgement_without_guessing_time(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt, January 7, 2026.")
+    fill_contact(call)
+    assert call.reply.facts["known_date"] == "2026-01-07"
+    call.receive("January 9, 2027.")
+    assert call.reply.facts["known_date"] == "2027-01-09"
+    assert "January 9, 2027" in call.reply.text
+    assert "2026" not in call.reply.text
+    assert "time" not in call.slots
+    assert calendar.effects == []
+
+
+def test_reschedule_date_then_time_does_not_change_original_booking_selector(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Move my January 6 exterior appointment.")
+    call.verify("C001")
+    call.receive("January 9, 2027.")
+    assert call.reply.facts["missing_field"] == "time"
+    assert call.lookup_hints["date"] == "2027-01-06"
+    call.receive("1 p.m.")
+    assert call.reply.kind == "confirm_reschedule"
+    assert call.reply.facts["start"] == "2027-01-09T13:00:00-06:00"
+    assert call.reply.facts["appointment_id"] == "B001"
+    assert calendar.effects == []
+
+
+def test_date_progress_does_not_use_missing_time_clarification_budget(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt.")
+    fill_contact(call)
+    call.receive("Not sure.")
+    call.receive("January 9, 2027.")
+    call.receive("A.m.")
+    assert call.reply.kind == "ask_start"
+    assert call.clarifications["time"] == 1
+    call.receive("Still not sure.")
+    assert call.handoff_reason == "repeated_confusion"
+    assert calendar.effects == []
 
 
 def proposal():
@@ -179,6 +339,87 @@ def test_failed_message_does_not_claim_delivery(config, fixtures):
     assert "could not" in call.reply.text.lower()
 
 
+@pytest.mark.parametrize("acceptance", ["Yes, please.", "Please leave a message for staff."])
+def test_callback_preserves_late_condition_in_readback_and_saved_message(
+    config, fixtures, acceptance
+):
+    call, calendar, messages = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt, January 8 at 1 p.m.")
+    fill_contact(call)
+    assert call.reply.kind == "confirm_booking"
+    call.receive("Actually there is mold underneath the seats.")
+    assert call.reply.kind == "callback"
+    call.receive(acceptance)
+    assert call.reply.kind == "confirm_message"
+    assert "mold underneath the seats" in call.reply.text
+    assert messages.saved == []
+    assert calendar.effects == []
+    call.receive("Yes, that is correct.")
+    assert len(messages.saved) == 1
+    assert "mold underneath the seats" in messages.saved[0]["brief_message"]
+    assert calendar.effects == []
+
+
+def test_callback_context_excludes_partial_turns_and_requires_save_confirmation(config, fixtures):
+    call, calendar, messages = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt, January 8 at 1 p.m.")
+    fill_contact(call)
+    call.receive("Actually there is mold underneath the seats.")
+    call.receive("Unfinished unconfirmed detail", final=False)
+    call.receive("Yes, please.")
+    assert "mold underneath the seats" in call.reply.text
+    assert "Unfinished unconfirmed detail" not in call.reply.text
+    call.receive("No, don't save it.")
+    assert call.result["status"] == "declined"
+    assert messages.saved == []
+    assert calendar.effects == []
+
+
+@pytest.mark.parametrize(
+    ("question", "topics"),
+    [
+        ("Are you open Saturdays?", {"hours"}),
+        ("Where do I drop the car off?", {"location"}),
+        (
+            "Are you open Saturdays, what are your normal hours, and where do I drop the car off?",
+            {"hours", "location"},
+        ),
+    ],
+)
+def test_business_faq_answers_configured_hours_and_location_without_booking(
+    config, fixtures, question, topics
+):
+    config["business"]["address"] = "987 Example Avenue"
+    config["scheduling"]["weekly_hours"]["saturday"] = [["10:00", "14:00"]]
+    call, calendar, messages = new_call(config, fixtures)
+    call.receive(question)
+    assert call.result is not None
+    assert call.result["status"] == "completed"
+    assert call.result["action"] == "faq"
+    if "hours" in topics:
+        assert "Saturday" in call.reply.text
+        assert "10:00" in call.reply.text and "14:00" in call.reply.text
+        assert "America/Chicago" in call.reply.text
+        assert "Monday: closed" in call.reply.text
+    if "location" in topics:
+        assert "987 Example Avenue" in call.reply.text
+        assert "drop-off" in call.reply.text
+    assert calendar.effects == []
+    assert messages.saved == []
+
+
+def test_combined_business_and_service_faq_retains_topics_during_clarification(config, fixtures):
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("What are your hours and how much is exterior?")
+    assert call.reply.kind == "ask_category"
+    call.receive("Sedan")
+    assert call.result["status"] == "completed"
+    assert "Saturday" in call.reply.text
+    assert "$60" in call.reply.text
+    assert call.reply.facts["price_cents"] == 6000
+    assert calendar.effects == []
+
+
 def test_affirmative_task_switch_cannot_confirm_the_old_action(config, fixtures):
     call, calendar, _ = new_call(config, fixtures)
     call.receive("Exterior for my sedan, routine dirt, January 8 at 1 p.m.")
@@ -265,5 +506,67 @@ def test_unclear_confirmation_is_bounded_without_any_write(config, fixtures):
     fill_contact(call)
     call.receive("Maybe.")
     call.receive("I'm not sure.")
+    assert call.reply.kind == "callback"
+    assert calendar.effects == []
+
+
+def test_ambiguous_alternative_reply_asks_for_a_new_date_instead_of_repeating(config, fixtures):
+    from receptionist.interpret import Interpretation, RuleInterpreter
+
+    class UncertainInterpreter:
+        def interpret(self, *args, **kwargs):
+            # The exact semantic result recorded in the first model run's MS-10.
+            return Interpretation()
+
+    call, calendar, _ = new_call(config, fixtures)
+    call.receive("Exterior for my sedan, routine dirt, February 5 at 9 a.m.")
+    fill_contact(call)
+    assert call.reply.kind == "unavailable"
+    call.interpreter = UncertainInterpreter()
+    call.receive("I'll try another day.")
+    assert call.reply.kind == "ask_start"
+    assert "selected_start" not in call.slots
+    assert "date" not in call.slots
+    assert "time" not in call.slots
+    call.interpreter = RuleInterpreter(config)
+    call.receive("January 9 at 9 a.m.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["start"] == "2027-01-09T09:00:00-06:00"
+    assert calendar.effects == []
+
+
+@pytest.mark.parametrize("handoff", ["discount_request", "complaint", "custom_work"])
+def test_ancillary_request_cannot_bypass_an_existing_appointment_verification(
+    config, fixtures, handoff
+):
+    from receptionist.interpret import Interpretation
+
+    class CompoundInterpreter:
+        def interpret(self, *args, **kwargs):
+            return Interpretation(intent="cancel", lookup={"id": "B001"}, handoff=handoff)
+
+    call, calendar, _ = new_call(config, fixtures)
+    call.interpreter = CompoundInterpreter()
+    call.receive("Cancel B001 and ask staff about the charge.")
+    assert call.reply.kind == "verify"
+    assert "January" not in call.reply.text
+    assert calendar.effects == []
+    call.verify("C001")
+    assert call.reply.kind == "callback"
+    assert call.reply.facts["reason"] == handoff
+    assert "January" not in call.reply.text
+    assert calendar.effects == []
+
+
+def test_explicit_staff_request_still_exits_without_appointment_verification(config, fixtures):
+    from receptionist.interpret import Interpretation
+
+    class StaffRequestInterpreter:
+        def interpret(self, *args, **kwargs):
+            return Interpretation(intent="cancel", handoff="caller_requests_staff")
+
+    call, calendar, _ = new_call(config, fixtures)
+    call.interpreter = StaffRequestInterpreter()
+    call.receive("I need to cancel something, but please let me speak to staff.")
     assert call.reply.kind == "callback"
     assert calendar.effects == []

@@ -4,6 +4,17 @@ FastAPI browser chat, a separate LangGraph worker, and PostgreSQL. Five approved
 Google identities have private personal conversations, one shared Family chat,
 and a shared shopping list. Source: [we-have-ai-at-home](https://github.com/samgrigg/we-have-ai-at-home).
 
+## Receptionist planning
+
+See [receptionist packages and cost assumptions](docs/receptionist-pricing.md) for
+proposed monthly pricing, free standard onboarding, staff transfers, transcribed
+email fallback, and estimated margins. These describe the planned service;
+production voice and email delivery are not yet validated.
+
+The [Twilio phone POC](docs/bootstrap/maple-street/PHONE-POC.md) connects a trial number
+to the tested receptionist using a shared fake calendar. It is a separate local service;
+real scheduling, verification, staff transfers and email remain future work.
+
 ## Google configuration
 
 Create a Google OAuth **Web application** client for this app. Request identity

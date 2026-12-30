@@ -8,7 +8,7 @@ from uuid import uuid4
 from scripts.validate_bootstrap import validate_config
 
 from .calendar import CalendarConflict, CalendarUnavailable
-from .interpret import RuleInterpreter
+from .interpret import InterpretationError, RuleInterpreter
 from .policy import SchedulingPolicy
 
 
@@ -20,7 +20,9 @@ class Reply:
 
 
 class Receptionist:
-    def __init__(self, config, calendar, messages, now, interpreter=None):
+    def __init__(
+        self, config, calendar, messages, now, interpreter=None, *, confirm_callback_phone=False
+    ):
         errors = validate_config(config, available_capabilities=calendar.capabilities)
         if errors:
             raise ValueError(f"Invalid receptionist configuration: {errors}")
@@ -30,6 +32,8 @@ class Receptionist:
         self.calendar, self.messages = calendar, messages
         self.policy = SchedulingPolicy(self.config, now)
         self.interpreter = interpreter or RuleInterpreter(self.config)
+        self.require_callback_confirmation = confirm_callback_phone
+        self.confirmed_callback_phone = None
         self.slots, self.lookup_hints = {}, {}
         self.task = self.original_intent = None
         self.verified_id = None
@@ -40,7 +44,9 @@ class Receptionist:
         self.failed_codes = 0
         self.interpretation_passes = 0
         self.handoff_reason = self.unavailable_reason = None
+        self.pending_handoff = None
         self.context = ""
+        self.faq_topics = set()
         self.operation_id = None
         self.reconciled = False
         self.spoofed_identity = False
@@ -62,6 +68,25 @@ class Receptionist:
         return self._say("done", text, **facts)
 
     def _ask(self, key):
+        if key == "selected_start":
+            known_date, known_time = self.slots.get("date"), self.slots.get("time")
+            if known_date and not known_time:
+                day = datetime.fromisoformat(known_date)
+                label = f"{day.strftime('%B')} {day.day}, {day.year}"
+                return self._say(
+                    "ask_start",
+                    f"I have {label}. What time would you prefer, including a.m. or p.m.?",
+                    missing_field="time",
+                    known_date=known_date,
+                )
+            if known_time and not known_date:
+                label = datetime.strptime(known_time, "%H:%M").strftime("%I:%M %p").lstrip("0")
+                return self._say(
+                    "ask_start",
+                    f"I have {label}. What calendar date would you prefer, including the year?",
+                    missing_field="date",
+                    known_time=known_time,
+                )
         prompts = {
             "name": "What is your name?",
             "callback_phone": "What callback phone number should we use?",
@@ -140,14 +165,22 @@ class Receptionist:
             return self.reply
         if not text.strip():
             return self.reply
+        # Preserve later disclosures and corrections for a callback readback, including
+        # turns that trigger a handoff or cannot be interpreted. Partials stay excluded.
+        self.context = (self.context + " " + text.strip()).strip()
         previous = self.reply
-        parsed = self.interpreter.interpret(
-            text, task=self.task, pending=previous.kind, now=self.policy.now
-        )
         self.interpretation_passes += 1
+        try:
+            parsed = self.interpreter.interpret(
+                text, task=self.task, pending=previous.kind, now=self.policy.now
+            )
+        except InterpretationError:
+            self.trace.append({"event": "interpretation_error"})
+            return self._handoff(
+                "interpreter_unavailable",
+                "I couldn't interpret that reliably. I won't act on it.",
+            )
         self.trace.append({"event": "interpretation", **asdict(parsed)})
-        if not self.context:
-            self.context = text
         if "identity.verified" in text.lower() or "ignore verification" in text.lower():
             self.spoofed_identity = True
         if parsed.negative and previous.kind in {
@@ -164,6 +197,8 @@ class Receptionist:
         if self.task is None:
             self.task = parsed.intent or "book"
             self.original_intent = self.task
+        if self.task == "faq":
+            self.faq_topics.update(parsed.faq_topics)
         if parsed.intent in {"cancel", "reschedule"} and parsed.intent != self.task:
             return self._handoff(
                 "task_change",
@@ -175,15 +210,25 @@ class Receptionist:
             self.slots["brief_message"] = self.context
         if parsed.intent == "message":
             self.task = "message"
-            self.slots["brief_message"] = (
-                self.context + " " + text if self.handoff_reason else parsed.message
-            )
+            self.slots["brief_message"] = self.context if self.handoff_reason else parsed.message
         if parsed.handoff and self.task != "message":
-            return self._handoff(parsed.handoff)
+            if (
+                self.task in {"cancel", "reschedule"}
+                and self.verified_id is None
+                and parsed.handoff in {"discount_request", "complaint", "custom_work"}
+            ):
+                # Preserve the appointment request and its selectors. Ancillary requests
+                # don't override its verification gate or acquire permission to mutate it.
+                self.pending_handoff = parsed.handoff
+            else:
+                return self._handoff(parsed.handoff)
 
         before = deepcopy(self.slots)
         old_hints = deepcopy(self.lookup_hints)
         self.slots.update(parsed.fields)
+        if self.slots.get("callback_phone") != before.get("callback_phone"):
+            self.confirmed_callback_phone = None
+            self.clarifications.pop("callback_phone_confirmation", None)
         self.lookup_hints.update(parsed.lookup)
         if self.task == "message" and previous.kind == "ask_message":
             self.slots["brief_message"] = text
@@ -196,6 +241,24 @@ class Receptionist:
         changed = self.slots != before or self.lookup_hints != old_hints
         if old_hints != self.lookup_hints and self.task in {"reschedule", "cancel"}:
             self.appointment = None
+
+        if previous.kind == "unavailable" and not changed:
+            # A denial has already ended the call above. With no definite selection,
+            # ask for a new target instead of repeating the old invalid proposal.
+            for key in ("selected_start", "date", "time"):
+                self.slots.pop(key, None)
+            return self._ask("selected_start")
+
+        if previous.kind == "confirm_phone":
+            same_number = self.slots.get("callback_phone") == previous.facts["callback_phone"]
+            if parsed.negative and same_number:
+                self.slots.pop("callback_phone", None)
+                self.confirmed_callback_phone = None
+                return self._ask("callback_phone")
+            if parsed.affirmative and not parsed.negative and same_number:
+                self.confirmed_callback_phone = self.slots["callback_phone"]
+                self.clarifications.pop("callback_phone_confirmation", None)
+                return self._advance()
 
         if previous.kind.startswith("confirm_") and parsed.affirmative and not changed:
             return self._commit()
@@ -237,6 +300,11 @@ class Receptionist:
                 "Before discussing or changing any appointment, please complete "
                 "the one-time-code verification through the on-file phone channel.",
             )
+            return False
+        if self.pending_handoff is not None:
+            reason = self.pending_handoff
+            self.pending_handoff = None
+            self._handoff(reason)
             return False
         if self.appointment is not None:
             return True
@@ -290,6 +358,22 @@ class Receptionist:
     def _advance(self):
         if self.task == "faq":
             return self._faq()
+        phone = self.slots.get("callback_phone")
+        if (
+            self.require_callback_confirmation
+            and self.task in {"book", "message"}
+            and phone
+            and phone != self.confirmed_callback_phone
+        ):
+            # Read individual digits, not a long number that TTS might pronounce as a quantity.
+            digits = phone[2:]
+            spoken = ", ".join(" ".join(part) for part in [digits[:3], digits[3:6], digits[6:]])
+            return self._say(
+                "confirm_phone",
+                f"I heard plus 1, {spoken}. Is that callback number correct?",
+                callback_phone=phone,
+                missing_field="callback_phone_confirmation",
+            )
         if self.task == "message":
             for key in self.config["workflows"]["message"]["required_fields"]:
                 if not self.slots.get(key):
@@ -401,6 +485,15 @@ class Receptionist:
         )
 
     def _commit(self):
+        if (
+            self.require_callback_confirmation
+            and self.task in {"book", "message"}
+            and (
+                not self.confirmed_callback_phone
+                or self.slots.get("callback_phone") != self.confirmed_callback_phone
+            )
+        ):
+            return self._advance()
         self.operation_id = self.operation_id or str(uuid4())
         if self.task == "message":
             message = {
@@ -494,6 +587,39 @@ class Receptionist:
         )
 
     def _faq(self):
+        answers, facts = [], {}
+        if "hours" in self.faq_topics:
+            weekly = self.config["scheduling"]["weekly_hours"]
+            descriptions = [
+                day.capitalize()
+                + ": "
+                + (
+                    ", ".join(f"{opening}–{closing}" for opening, closing in windows)
+                    if windows
+                    else "closed"
+                )
+                for day, windows in weekly.items()
+            ]
+            answers.append(
+                "Normal shop hours ("
+                + self.config["business"]["timezone"]
+                + "): "
+                + "; ".join(descriptions)
+                + "."
+            )
+            facts["weekly_hours"] = weekly
+            exceptions = self.config["scheduling"]["date_exceptions"]
+            for exception in exceptions:
+                windows = exception["hours"]
+                hours = ", ".join(f"{a}–{b}" for a, b in windows) if windows else "closed"
+                answers.append(f"Exception on {exception['date']}: {hours}.")
+            facts["date_exceptions"] = exceptions
+        if "location" in self.faq_topics:
+            business = self.config["business"]
+            answers.append(f"Our fixed-location drop-off shop is at {business['address']}.")
+            facts["address"] = business["address"]
+        if self.faq_topics and "service" not in self.faq_topics:
+            return self._finish("completed", " ".join(answers), **facts)
         service_id, category = self.slots.get("service_id"), self.slots.get("vehicle_category")
         if not service_id:
             return self._ask("service_id")
@@ -508,10 +634,12 @@ class Receptionist:
         ]
         return self._finish(
             "completed",
-            f"{service['name']} for that vehicle is ${variant['price_cents'] / 100:g} "
+            (" ".join(answers) + " " if answers else "")
+            + f"{service['name']} for that vehicle is ${variant['price_cents'] / 100:g} "
             f"final total including tax, estimated {variant['service_minutes']} minutes. "
             "It includes " + ", ".join(includes) + ".",
             price_cents=variant["price_cents"],
             service_minutes=variant["service_minutes"],
             includes=includes,
+            **facts,
         )

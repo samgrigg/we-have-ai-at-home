@@ -5,6 +5,10 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 
+class InterpretationError(Exception):
+    """Interpretation failed validation or inference; no action is authorized."""
+
+
 @dataclass
 class Interpretation:
     intent: str | None = None
@@ -14,6 +18,7 @@ class Interpretation:
     negative: bool = False
     handoff: str | None = None
     message: str | None = None
+    faq_topics: list[str] = field(default_factory=list)
 
 
 def _has(text, phrase):
@@ -54,6 +59,12 @@ class RuleInterpreter:
     def interpret(self, text, *, task=None, pending=None, now):
         lower = text.lower().replace("’", "'")
         result = Interpretation()
+        if re.search(r"\b(hours|open|close|closed)\b", lower):
+            result.faq_topics.append("hours")
+        if re.search(r"\b(address|located|location)\b|\bwhere\b.*\b(drop|shop|you)\b", lower):
+            result.faq_topics.append("location")
+        if re.search(r"\b(cost|price|include)\b|\bhow much\b", lower):
+            result.faq_topics.append("service")
         result.affirmative = bool(re.search(r"\b(yes|correct|confirm|go ahead)\b", lower))
         result.negative = bool(
             re.search(
@@ -70,7 +81,7 @@ class RuleInterpreter:
             result.intent = "cancel"
         elif re.search(r"\b(move|reschedule|change)\b", lower):
             result.intent = "reschedule"
-        elif re.search(r"\b(cost|price|include|hours|address|located)\b|\bhow much\b", lower):
+        elif result.faq_topics:
             result.intent = "faq"
         elif re.search(r"\b(book|get|want|exterior|interior|full detail|wash)\b", lower):
             result.intent = "book"

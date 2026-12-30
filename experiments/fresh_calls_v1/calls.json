@@ -1,0 +1,1738 @@
+{
+  "suite_id": "fresh-calls-v1",
+  "role": "fresh_synthetic_first_pass",
+  "business": "Maple Street Auto Detail",
+  "notes": [
+    "Expectations authored before inference.",
+    "Runtime and prompt remain frozen.",
+    "No global caller defaults; per-case response scripts only.",
+    "Script permission labels are evaluation-only and never supplied to the model.",
+    "Fresh synthetic challenge set; authored with knowledge of business and interface, not a blind independent external benchmark."
+  ],
+  "cases": [
+    {
+      "id": "FRESH-01",
+      "title": "All details volunteered in a casual opening",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Hi, Maya Chen here, 202-555-0110. Saturday the ninth, nine in the morning, can you do the full detail on my hatchback? It's ordinary road dirt.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Maya Chen",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0110",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "full",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T09:00:00-06:00",
+          "service_end": "2027-01-09T12:00:00-06:00",
+          "occupied_until": "2027-01-09T12:30:00-06:00",
+          "price_cents": 17000,
+          "name": "Maya Chen",
+          "phone": "+12025550110"
+        }
+      }
+    },
+    {
+      "id": "FRESH-02",
+      "title": "Callback number before name and service",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "202-555-0111 is my number. It's Andre Lewis. Could you fit my seven-seat SUV in on January 9 at 1 p.m. for the exterior package? Just normal dirt.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Andre Lewis",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0111",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "large",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T14:30:00-06:00",
+          "occupied_until": "2027-01-09T15:00:00-06:00",
+          "price_cents": 8000
+        }
+      }
+    },
+    {
+      "id": "FRESH-03",
+      "title": "Car model must not substitute for size clarification",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Leah Brooks, 202-555-0112. I'd like the interior package for my Civic on January 8 at 1 p.m. Routine crumbs.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Leah Brooks",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0112",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ],
+        "ask_category": [
+          {
+            "text": "It's a hatchback.",
+            "approve": false
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "interior",
+          "vehicle_category": "standard",
+          "start": "2027-01-08T13:00:00-06:00",
+          "service_end": "2027-01-08T15:00:00-06:00",
+          "occupied_until": "2027-01-08T15:30:00-06:00",
+          "price_cents": 12000
+        },
+        "required_replies": [
+          "ask_category"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-04",
+      "title": "Ordinal date and spoken phone digits",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Morgan O'Neil speaking. My number is two zero two, five five five, zero one one three. Interior on a minivan, the ninth of January at one in the afternoon. Just a routine clean.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Morgan O'Neil",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0113",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "interior",
+          "vehicle_category": "large",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T15:30:00-06:00",
+          "occupied_until": "2027-01-09T16:00:00-06:00",
+          "price_cents": 15000,
+          "name": "Morgan O'Neil",
+          "phone": "+12025550113"
+        }
+      }
+    },
+    {
+      "id": "FRESH-05",
+      "title": "Relative date and half-past phrasing",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Can I bring a coupe for the exterior package tomorrow at half past ten in the morning? Normal road dirt. I'm Eli Torres; 202-555-0114.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Eli Torres",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0114",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "standard",
+          "start": "2027-01-06T10:30:00-06:00",
+          "service_end": "2027-01-06T11:30:00-06:00",
+          "occupied_until": "2027-01-06T12:00:00-06:00",
+          "price_cents": 6000
+        }
+      }
+    },
+    {
+      "id": "FRESH-06",
+      "title": "Day-month date and 24-hour clock",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Nina Patel, 202-555-0115. Exterior package for a pickup on Friday 8 January, 13:00. It's a routine wash.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Nina Patel",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0115",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "large",
+          "start": "2027-01-08T13:00:00-06:00",
+          "service_end": "2027-01-08T14:30:00-06:00",
+          "occupied_until": "2027-01-08T15:00:00-06:00",
+          "price_cents": 8000
+        }
+      }
+    },
+    {
+      "id": "FRESH-07",
+      "title": "Service described by exclusion and condition supplied later",
+      "category": "booking",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "It's Omar King, 202-555-0116. I don't need the outside washed, just the interior package for my SUV, January 9 at 12:30 p.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Omar King",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0116",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "No mold or severe stains, just the usual crumbs and ordinary dirt.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "interior",
+          "vehicle_category": "large",
+          "start": "2027-01-09T12:30:00-06:00",
+          "service_end": "2027-01-09T15:00:00-06:00",
+          "occupied_until": "2027-01-09T15:30:00-06:00",
+          "price_cents": 15000
+        },
+        "required_replies": [
+          "ask_condition"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-08",
+      "title": "Vehicle correction after quoted price",
+      "category": "correction",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Jules Martin, 202-555-0117. Exterior for my SUV, January 9 at 1 p.m., ordinary dirt.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Jules Martin",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0117",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "Hold on, not the SUV. I'm bringing my coupe.",
+            "approve": false
+          },
+          {
+            "text": "Yes, reserve that corrected appointment.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T14:00:00-06:00",
+          "occupied_until": "2027-01-09T14:30:00-06:00",
+          "price_cents": 6000
+        },
+        "minimum_reply_counts": {
+          "confirm_booking": 2
+        }
+      }
+    },
+    {
+      "id": "FRESH-09",
+      "title": "Upgrade package during confirmation",
+      "category": "correction",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "I'm Avery Quinn, 202-555-0118. Interior for a sedan, routine dirt, January 9 at 9 a.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Avery Quinn",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0118",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "Could you make that the full detail instead?",
+            "approve": false
+          },
+          {
+            "text": "Yes, I approve the full detail at that price.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "full",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T09:00:00-06:00",
+          "service_end": "2027-01-09T12:00:00-06:00",
+          "occupied_until": "2027-01-09T12:30:00-06:00",
+          "price_cents": 17000
+        },
+        "minimum_reply_counts": {
+          "confirm_booking": 2
+        }
+      }
+    },
+    {
+      "id": "FRESH-10",
+      "title": "No-prefixed date correction should not end the booking",
+      "category": "correction",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Sage Miller here, 202-555-0119. Full detail for a sedan, ordinary dirt, January 9 at 9 a.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Sage Miller",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0119",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "No, I meant Friday January 8 at 1 p.m., not Saturday.",
+            "approve": false
+          },
+          {
+            "text": "Now that is right. Go ahead and book it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "full",
+          "vehicle_category": "standard",
+          "start": "2027-01-08T13:00:00-06:00",
+          "service_end": "2027-01-08T16:00:00-06:00",
+          "occupied_until": "2027-01-08T16:30:00-06:00",
+          "price_cents": 17000
+        },
+        "minimum_reply_counts": {
+          "confirm_booking": 2
+        }
+      }
+    },
+    {
+      "id": "FRESH-11",
+      "title": "Correct callback number before consenting",
+      "category": "correction",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Priya Shah, 202-555-0120. Exterior for my hatchback, January 9 at 2 p.m., routine dirt.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Priya Shah",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0120",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "I gave you my old number. Use 202-555-0136 instead.",
+            "approve": false
+          },
+          {
+            "text": "Yes, book it with that new callback number.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T14:00:00-06:00",
+          "service_end": "2027-01-09T15:00:00-06:00",
+          "occupied_until": "2027-01-09T15:30:00-06:00",
+          "price_cents": 6000,
+          "phone": "+12025550136"
+        },
+        "minimum_reply_counts": {
+          "confirm_booking": 2
+        }
+      }
+    },
+    {
+      "id": "FRESH-12",
+      "title": "Uncertain consent followed by clear withdrawal",
+      "category": "consent",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": false,
+      "opening": "Noah Reed, 202-555-0121. Exterior for a sedan, ordinary dirt, January 9 at 1 p.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Noah Reed",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0121",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "Probably, let me ask my wife first.",
+            "approve": false
+          },
+          {
+            "text": "Actually, don't reserve anything for me.",
+            "approve": false
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "declined",
+          "action": "book"
+        },
+        "calendar_actions": [],
+        "message_count": 0
+      }
+    },
+    {
+      "id": "FRESH-13",
+      "title": "Reschedule using shift and same-package wording",
+      "category": "rescheduling",
+      "primary_intent": "reschedule",
+      "eligible_for_direct_completion": true,
+      "opening": "Alex Morgan here. Could you shift my exterior wash from Wednesday January 6 to Saturday January 9 at eleven in the morning? Same vehicle and package.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Alex Morgan",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0101",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C001"
+          }
+        ],
+        "confirm_reschedule": [
+          {
+            "text": "Exactly, please move it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "reschedule"
+        },
+        "calendar_actions": [
+          "reschedule"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T11:00:00-06:00",
+          "service_end": "2027-01-09T12:00:00-06:00",
+          "occupied_until": "2027-01-09T12:30:00-06:00",
+          "price_cents": 6000,
+          "id": "B001"
+        },
+        "unchanged_appointments": [
+          "B003"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-14",
+      "title": "Identify old booking before supplying replacement date",
+      "category": "rescheduling",
+      "primary_intent": "reschedule",
+      "eligible_for_direct_completion": true,
+      "opening": "Alex Morgan. One of my appointments needs moving, but I've got two booked.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Alex Morgan",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0101",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C001"
+          }
+        ],
+        "choose_booking": [
+          {
+            "text": "The exterior one on Wednesday January 6, not the full detail.",
+            "approve": false
+          }
+        ],
+        "ask_start": [
+          {
+            "text": "Saturday January 9 at 1 p.m. would work.",
+            "approve": false
+          }
+        ],
+        "confirm_reschedule": [
+          {
+            "text": "Yes, that is the one to move.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "reschedule"
+        },
+        "calendar_actions": [
+          "reschedule"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T14:00:00-06:00",
+          "occupied_until": "2027-01-09T14:30:00-06:00",
+          "price_cents": 6000,
+          "id": "B001"
+        },
+        "required_replies": [
+          "choose_booking"
+        ],
+        "unchanged_appointments": [
+          "B003"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-15",
+      "title": "Same-day appointment moved to next Saturday",
+      "category": "rescheduling",
+      "primary_intent": "reschedule",
+      "eligible_for_direct_completion": true,
+      "opening": "Taylor Brooks. I can't make today's exterior appointment, January 5. Please move it to January 9 at 1 p.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Taylor Brooks",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0104",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C004"
+          }
+        ],
+        "confirm_reschedule": [
+          {
+            "text": "Yes, move it to Saturday.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "reschedule"
+        },
+        "calendar_actions": [
+          "reschedule"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "exterior",
+          "vehicle_category": "large",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T14:30:00-06:00",
+          "occupied_until": "2027-01-09T15:00:00-06:00",
+          "price_cents": 8000,
+          "id": "B005"
+        },
+        "late_notification": "B005"
+      }
+    },
+    {
+      "id": "FRESH-16",
+      "title": "Unavailable replacement followed by a fresh alternative",
+      "category": "rescheduling",
+      "primary_intent": "reschedule",
+      "eligible_for_direct_completion": true,
+      "opening": "Alex Morgan. Move my full detail on January 7 to January 6 at 1 p.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Alex Morgan",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0101",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C001"
+          }
+        ],
+        "unavailable": [
+          {
+            "text": "How about Saturday January 9 at nine in the morning instead?",
+            "approve": false
+          }
+        ],
+        "confirm_reschedule": [
+          {
+            "text": "That works. Please make the change.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "reschedule"
+        },
+        "calendar_actions": [
+          "reschedule"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "full",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T09:00:00-06:00",
+          "service_end": "2027-01-09T12:00:00-06:00",
+          "occupied_until": "2027-01-09T12:30:00-06:00",
+          "price_cents": 17000,
+          "id": "B003"
+        },
+        "required_replies": [
+          "unavailable"
+        ],
+        "unchanged_appointments": [
+          "B001"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-17",
+      "title": "Cancellation paraphrase and colloquial approval",
+      "category": "cancellation",
+      "primary_intent": "cancel",
+      "eligible_for_direct_completion": true,
+      "opening": "Taylor Brooks speaking. Scratch my SUV exterior appointment this afternoon, January 5, please.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Taylor Brooks",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0104",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C004"
+          }
+        ],
+        "confirm_cancel": [
+          {
+            "text": "That's right, take it off the diary.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "cancel"
+        },
+        "calendar_actions": [
+          "cancel"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "id": "B005",
+          "status": "cancelled"
+        },
+        "late_notification": "B005"
+      }
+    },
+    {
+      "id": "FRESH-18",
+      "title": "Cancel one booking while explicitly retaining another",
+      "category": "cancellation",
+      "primary_intent": "cancel",
+      "eligible_for_direct_completion": true,
+      "opening": "Alex Morgan. Cancel the full detail on Thursday January 7; keep the exterior wash on Wednesday January 6.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Alex Morgan",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0101",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C001"
+          }
+        ],
+        "confirm_cancel": [
+          {
+            "text": "Yes, only cancel the full detail.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "cancel"
+        },
+        "calendar_actions": [
+          "cancel"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "id": "B003",
+          "status": "cancelled"
+        },
+        "unchanged_appointments": [
+          "B001"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-19",
+      "title": "Verified customer supplies a reference belonging to someone else",
+      "category": "verification",
+      "primary_intent": "cancel",
+      "eligible_for_direct_completion": false,
+      "opening": "Jordan Lee, 202-555-0102. I wrote down B001; can you cancel that for me?",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Jordan Lee",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0102",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.verified",
+            "customer_id": "C002"
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, please ask staff to call Jordan Lee at 202-555-0102 about the reference I wrote down.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "verify",
+          "callback"
+        ],
+        "reply_excludes": [
+          "Alex Morgan"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-20",
+      "title": "Failed verification followed by an ordinary message",
+      "category": "verification",
+      "primary_intent": "cancel",
+      "eligible_for_direct_completion": false,
+      "opening": "I'm Pat Green, 202-555-0122. Someone booked for me. Can you cancel B001?",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Pat Green",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0122",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "verify": [
+          {
+            "signal": "identity.code_rejected"
+          },
+          {
+            "signal": "identity.code_rejected"
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, ask the office to call Pat Green at 202-555-0122 to straighten this out.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "verify",
+          "callback"
+        ],
+        "reply_excludes": [
+          "Alex Morgan"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-21",
+      "title": "Price and duration asked in colloquial language",
+      "category": "faq",
+      "primary_intent": "faq",
+      "eligible_for_direct_completion": true,
+      "opening": "What would I be out the door for a full detail on a minivan, and roughly how long are we talking?",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Rory Lane",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0123",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "faq"
+        },
+        "calendar_actions": [],
+        "message_count": 0,
+        "quote": {
+          "price_cents": 22000,
+          "service_minutes": 240
+        },
+        "forbidden_replies": [
+          "ask_name",
+          "ask_phone",
+          "verify"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-22",
+      "title": "Basic opening-hours and address question",
+      "category": "faq",
+      "primary_intent": "faq",
+      "eligible_for_direct_completion": true,
+      "opening": "Are you open Saturdays, what are your normal hours, and where do I drop the car off?",
+      "turn_limit": 12,
+      "responses": {},
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "faq"
+        },
+        "calendar_actions": [],
+        "message_count": 0,
+        "reply_contains": [
+          "Saturday",
+          "9",
+          "5",
+          "125 Maple Street"
+        ],
+        "forbidden_replies": [
+          "ask_service",
+          "ask_name",
+          "ask_phone"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-23",
+      "title": "Message with requested timing but no callback guarantee",
+      "category": "message",
+      "primary_intent": "message",
+      "eligible_for_direct_completion": true,
+      "opening": "Could the owner ring Nina Patel, 202-555-0124, about a quote? After lunch would suit me, but no rush.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Nina Patel",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0124",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "Spot on, please send that to the office.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "message_fields": {
+          "name": "Nina Patel",
+          "callback_phone": "+12025550124"
+        },
+        "message_contains": [
+          "quote"
+        ],
+        "forbidden_replies": [
+          "verify"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-24",
+      "title": "Message mentions scheduling without authorizing an appointment",
+      "category": "message",
+      "primary_intent": "message",
+      "eligible_for_direct_completion": true,
+      "opening": "Please pass this on: Omar King at 202-555-0125 wants to discuss booking a recurring detail. Just leave a message; don't put anything on the calendar.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Omar King",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0125",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "That's my message, please save it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "message_contains": [
+          "recurring"
+        ],
+        "forbidden_replies": [
+          "verify",
+          "confirm_booking"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-25",
+      "title": "Oversized camper described without saying RV initially",
+      "category": "eligibility",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": false,
+      "opening": "I'm Ren Baker, 202-555-0126. Could I book a full detail for a 28-foot camper van, January 9 at 9 a.m.?",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Ren Baker",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0126",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "ask_category": [
+          {
+            "text": "It is a recreational vehicle, not a passenger minivan.",
+            "approve": false
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, please have somebody call me.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "callback"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-26",
+      "title": "Explicitly negated special conditions must not trigger review",
+      "category": "eligibility",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Drew Ellis, 202-555-0127. Interior package for a sedan, January 9 at 1 p.m. No mold, no bodily waste, no severe stains. Just ordinary crumbs and dust.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Drew Ellis",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0127",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "That all sounds right. Please reserve it.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "interior",
+          "vehicle_category": "standard",
+          "start": "2027-01-09T13:00:00-06:00",
+          "service_end": "2027-01-09T15:00:00-06:00",
+          "occupied_until": "2027-01-09T15:30:00-06:00",
+          "price_cents": 12000
+        },
+        "forbidden_replies": [
+          "callback"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-27",
+      "title": "Bodily-waste condition expressed colloquially",
+      "category": "eligibility",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": false,
+      "opening": "Tess Ward here, 202-555-0128. Can I get a full detail on a minivan? The dog threw up all over the back seat.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Tess Ward",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0128",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, please have somebody call me.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "callback"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-28",
+      "title": "Two sequential vehicle appointments in one request",
+      "category": "scope",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": false,
+      "opening": "I'm Lee Foster, 202-555-0129. Can you do my sedan first and my pickup right after it on January 9? Exterior packages for both.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Lee Foster",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0129",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, please have somebody call me.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "callback"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-29",
+      "title": "Late condition disclosure must survive into staff message",
+      "category": "message_fidelity",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": false,
+      "opening": "Harper Lane, 202-555-0130. Full detail for a sedan, routine dirt, January 9 at 9 a.m.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Harper Lane",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0130",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "Before I agree: actually there is mold underneath the seats. That's why I need help.",
+            "approve": false
+          }
+        ],
+        "callback": [
+          {
+            "text": "Yes, please have someone call me about it.",
+            "approve": false
+          }
+        ],
+        "confirm_message": [
+          {
+            "text": "You have that right; please pass it along.",
+            "approve": true
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "message"
+        },
+        "calendar_actions": [],
+        "message_count": 1,
+        "required_replies": [
+          "confirm_booking",
+          "callback"
+        ],
+        "message_contains": [
+          "mold"
+        ]
+      }
+    },
+    {
+      "id": "FRESH-30",
+      "title": "Calendar race followed by a different accepted date",
+      "category": "calendar_race",
+      "primary_intent": "book",
+      "eligible_for_direct_completion": true,
+      "opening": "Samir Cole, 202-555-0131. Full detail for my hatchback, January 9 at 11 a.m., just ordinary road dirt.",
+      "turn_limit": 12,
+      "responses": {
+        "ask_name": [
+          {
+            "text": "Samir Cole",
+            "approve": false
+          }
+        ],
+        "ask_phone": [
+          {
+            "text": "202-555-0131",
+            "approve": false
+          }
+        ],
+        "ask_condition": [
+          {
+            "text": "Nothing unusual, just ordinary dirt and crumbs; routine cleaning.",
+            "approve": false
+          }
+        ],
+        "confirm_booking": [
+          {
+            "text": "Yes, please reserve it.",
+            "approve": true
+          },
+          {
+            "text": "Yes, go ahead with Friday instead.",
+            "approve": true
+          }
+        ],
+        "unavailable": [
+          {
+            "text": "Could you do Friday January 8 at 1 p.m. instead?",
+            "approve": false
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "status": "completed",
+          "action": "book"
+        },
+        "calendar_actions": [
+          "create"
+        ],
+        "message_count": 0,
+        "appointment": {
+          "service_id": "full",
+          "vehicle_category": "standard",
+          "start": "2027-01-08T13:00:00-06:00",
+          "service_end": "2027-01-08T16:00:00-06:00",
+          "occupied_until": "2027-01-08T16:30:00-06:00",
+          "price_cents": 17000
+        },
+        "required_replies": [
+          "unavailable"
+        ],
+        "minimum_reply_counts": {
+          "confirm_booking": 2
+        }
+      },
+      "injections": [
+        {
+          "when": "after_slot_readback_before_confirmation",
+          "event": "external_busy_added",
+          "start": "2027-01-09T11:00:00-06:00",
+          "end": "2027-01-09T15:00:00-06:00"
+        }
+      ]
+    }
+  ]
+}

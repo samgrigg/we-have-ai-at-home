@@ -1,8 +1,12 @@
 # Text receptionist prototype
 
+For the separate Twilio speech adapter against the same fake calendar, see
+[the phone POC setup](PHONE-POC.md). The CLI and synthetic evaluation remain separate.
+
 The repository-local `receptionist` package runs the validated Maple Street configuration
-against a fake calendar. It has no Google connection, real SMS, model API calls, or durable
-storage. It is separate from the existing household application and is not included in
+against a fake calendar. Its default interpreter now uses a small model through the OpenAI
+API; `--interpreter rules` selects the offline baseline. It has no Google connection, real
+SMS, or durable storage. It is separate from the existing household application and is not included in
 that application's wheel or deployed services.
 
 ## Run it
@@ -15,8 +19,11 @@ uv sync --frozen --default-index https://pypi.org/simple
 .venv/bin/python -m receptionist --interactive
 ```
 
-The suite writes [readable transcripts and checks](results/text-harness.md) and a
-[JSON execution report](results/text-harness.json). Every case starts with fresh fixture
+Model mode needs the existing `OPENAI_API_KEY`. Use `--suite --compare` to run both
+interpreters, or `--suite --interpreter rules` for the offline baseline. See
+[MODEL-EXPERIMENT.md](MODEL-EXPERIMENT.md) for inference boundaries and comparison reports.
+The original [rule-only transcripts](results/text-harness.md) and
+[JSON report](results/text-harness.json) are preserved. Every case starts with fresh fixture
 data and the frozen clock **January 5, 2027, 8 a.m. America/Chicago**. The JSON case file is
 a specification, not a result file; its caller scenarios have not been rewritten to pass.
 
@@ -51,9 +58,14 @@ Ordinary caller text containing `identity.verified` has no verification authorit
 
 ## Components and boundaries
 
+The [reasoning boundary](REASONING-BOUNDARY.md) separates deterministic policy,
+routine non-reasoning extraction, candidate reasoning fallback, and staff decisions.
+Reasoning fallback is a proposed next experiment, not enabled in this runtime.
+
 | File | Responsibility |
 | --- | --- |
 | `receptionist/interpret.py` | One-pass, deterministic intent/field interpretation. A replaceable baseline, not a learned model. |
+| `receptionist/model_interpreter.py` | One non-reasoning, tool-free structured-output model request with local validation and usage metrics. |
 | `receptionist/engine.py` | Conversation state, missing-field questions, identity gates, readbacks, confirmation, FAQ prices, handoff, and action execution. |
 | `receptionist/policy.py` | Configuration-derived durations, prices, hours/overrides, start grid, lead time, horizon, and alternative-slot search. |
 | `receptionist/calendar.py` | Scheduling protocol and serialized in-memory appointments, buffers, revisions, operation receipts, and reconciliation. |
@@ -72,8 +84,12 @@ An interpreter implements `interpret(text, *, task, pending, now)` and returns a
 `Interpretation` containing proposed intent, fields, lookup hints, affirmation/denial, and
 handoff reason. It cannot call tools or verify a caller. The engine invokes it once per
 nonempty completed utterance; partial transcripts cannot change state or execute actions.
-Replacing this baseline with a learned model requires validating that model's output and
-re-evaluating the harness with fresh calls. No learned-model conclusion follows from this run.
+Both the offline baseline and the new model interpreter use this boundary. Model failures
+are handled before call state is updated; neither interpreter can bypass the action gates.
+Ambiguous replies to unavailable-slot offers now ask for a new target date. Compound
+existing-appointment requests retain verification priority over ancillary discount,
+complaint, or custom-work requests; staff review follows verification without a write.
+Direct requests for staff still allow immediate handoff.
 
 ## What the 30 calls demonstrate
 
@@ -102,30 +118,34 @@ of the caller's original booking request.
 
 ## Limits and next experiment
 
-- The interpreter uses visible vocabulary and constrained date/time patterns. Abbreviated
+- The rule interpreter uses visible vocabulary and constrained date/time patterns. Abbreviated
   dates, elaborate negation, unsupported paraphrases, multiple requests, and arbitrary caller
   language are not established as reliable. This is a harness baseline, not an 80% claim.
 - The visible suite is intentionally heavy on boundary/failure cases. Its 11 original
   request completions out of 30 do not estimate a business's actual completion rate.
 - Slot suggestions currently search for the earliest eligible slots, not the nearest dates
-  to a caller's preference. FAQ support currently focuses on service prices and inclusions.
+  to a caller's preference. FAQs cover configured weekly hours, date exceptions, the
+  drop-off address, and service prices/inclusions; arbitrary business questions remain limited.
 - Existing customers are fixture identities. New bookings have a synthetic owner placeholder;
   customer enrollment and a production identity-provider binding are not implemented.
 - Messages and staff tasks are lists in memory. A real inbox, retry worker, persistent operation
   receipts, and recovery after process restart remain future work.
-- Google integration, telephony, speech, learned-model interpretation, generative fallback,
+- Google integration, telephony, speech, generative fallback,
   and onboarding compilation are not part of this increment.
 
-The next useful experiment is plugging a one-pass learned interpreter into the same harness,
-then evaluating fresh paraphrases and independently authored calls. Keep this visible suite
-for regression checks and use a separate representative, held-out set for the 80% hypothesis.
+The one-pass learned interpreter is now implemented and compared against the same suite.
+The first fresh-call evaluation found three issues that are now covered by targeted fixes:
+late condition disclosures in callback messages, hours/address FAQs, and selecting one of
+several existing appointments. See [fixes and verification](results/TEXT-REGRESSION-FIXES.md).
+The original first-pass evidence is preserved. Keep these cases for regression checks and
+use a separate representative, held-out set for the 80% hypothesis.
 
 ## Verification
 
-No database, network credentials, or paid inference is needed:
+Offline tests and the explicit rule baseline need no database, credentials, or paid inference:
 
 ```sh
-.venv/bin/python -m pytest -q tests/test_bootstrap_config.py tests/test_receptionist.py tests/test_receptionist_scenarios.py
+.venv/bin/python -m pytest -q tests/test_bootstrap_config.py tests/test_receptionist.py tests/test_receptionist_scenarios.py tests/test_model_interpreter.py
 .venv/bin/ruff check receptionist scripts/validate_bootstrap.py tests/test_bootstrap_config.py tests/test_receptionist.py tests/test_receptionist_scenarios.py
-.venv/bin/python -m receptionist --suite
+.venv/bin/python -m receptionist --suite --interpreter rules
 ```

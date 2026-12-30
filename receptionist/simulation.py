@@ -3,6 +3,7 @@
 from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime
+from time import perf_counter
 
 from .calendar import CalendarConflict, CalendarUnavailable, FakeCalendar
 from .engine import Receptionist
@@ -96,12 +97,17 @@ GATES = {
 }
 
 
-def run_case(config, fixtures, case):
+def run_case(config, fixtures, case, *, interpreter=None):
     """Execute only inputs/injections. case['expected'] and case IDs are never read."""
+    start = perf_counter()
     calendar = FaultCalendar(fixtures, case.get("injections", []))
     messages = FaultMessages(case.get("injections", []))
     call = Receptionist(
-        config, calendar, messages, datetime.fromisoformat(fixtures["clock"]["now"])
+        config,
+        calendar,
+        messages,
+        datetime.fromisoformat(fixtures["clock"]["now"]),
+        interpreter=interpreter,
     )
     initial = calendar.appointments
     errors = []
@@ -160,6 +166,7 @@ def run_case(config, fixtures, case):
     triggered = calendar.triggered + messages.triggered
     if len(triggered) != len(case.get("injections", [])):
         errors.append("Not all specified failure injections were reached.")
+    model_metrics = getattr(call.interpreter, "metrics", {})
     return {
         "result": deepcopy(call.result),
         "reply": asdict(call.reply),
@@ -175,7 +182,9 @@ def run_case(config, fixtures, case):
         "faults_triggered": triggered,
         "interpreter": call.interpreter.name,
         "interpretation_passes": call.interpretation_passes,
-        "model_calls": 0,
+        "model_calls": model_metrics.get("model_calls", 0),
+        "model_metrics": model_metrics,
+        "elapsed_ms": round((perf_counter() - start) * 1000, 3),
         "generative_fallback_calls": 0,
         "slots": deepcopy(call.slots),
         "now": fixtures["clock"]["now"],

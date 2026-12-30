@@ -1,0 +1,15 @@
+{
+  "preserved_hashes_verified": true,
+  "input_and_schema_equality": {
+    "FRESH-18": {
+      "matched_actual_payloads": true,
+      "requests": 2
+    },
+    "FRESH-21": {
+      "matched_actual_payloads": true,
+      "requests": 1
+    }
+  },
+  "summary_texts_captured": 1,
+  "empty_summary_requests": 2
+}

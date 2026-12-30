@@ -1,0 +1,18 @@
+{
+  "preserved_hashes_verified": true,
+  "cases": {
+    "FRESH-18": {
+      "corresponding_requests_equal_except_effort": [
+        true,
+        true
+      ],
+      "all_finished_normally": true
+    },
+    "FRESH-21": {
+      "corresponding_requests_equal_except_effort": [
+        true
+      ],
+      "all_finished_normally": true
+    }
+  }
+}

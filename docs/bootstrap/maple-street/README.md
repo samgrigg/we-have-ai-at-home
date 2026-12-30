@@ -1,6 +1,6 @@
 # Maple Street Auto Detail — bootstrap v0.1
 
-This is a fabricated business and configuration contract for an offline text receptionist.
+This is a fabricated business and configuration contract for a text receptionist with fake scheduling.
 All customers, appointments, contact details, and policies are synthetic.
 The package is isolated from the existing household-assistant application.
 
@@ -119,6 +119,8 @@ Business policy, not caller instructions, determines permissions.
   the executable evaluator and [run reports](results/text-harness.md).
 - [HARNESS.md](HARNESS.md): runtime components, interactive and suite commands, test
   boundaries, and limitations of the deterministic interpreter.
+- [MODEL-EXPERIMENT.md](MODEL-EXPERIMENT.md): the small one-pass model interpreter and
+  comparison with the preserved rule baseline.
 
 The scheduling backend is initially Google Calendar, behind a replaceable adapter. The
 configuration names a logical resource, not a real calendar ID. The harness owns policy
@@ -140,7 +142,8 @@ rescheduling or race-free coordination with external writers.
 ## Repeatable experiment
 
 The fake-calendar text harness now exists. Run it with
-`.venv/bin/python -m receptionist --suite` from the repository root. Google Calendar and
+`.venv/bin/python -m receptionist --suite --compare` from the repository root, or choose
+`--suite --interpreter rules` for offline execution. Model mode uses the OpenAI API; Google Calendar and
 speech remain later increments. The staged experiment is:
 
 1. Load the frozen clock and a fresh fixture copy for each case. Use a fake adapter first.

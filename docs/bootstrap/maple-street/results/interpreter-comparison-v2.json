@@ -1,0 +1,802 @@
+{
+  "scope": "One run per interpreter on visible development scenarios, using the recorded prompt and runtime versions.",
+  "provenance": {
+    "config_sha256": "aeb8ecfa73491fb8b4f19c4538682da1662c6097c78aab2b088d5ddf29b7070c",
+    "fixtures_sha256": "a8c622402c51235819131bc1f0d082d9f96d9780d019ae5f6e27047e04c5d8c1",
+    "calls_sha256": "89c435f12ec2af28cc091453b39005e504f2e75545e823d6a5c34bd1c53e0424",
+    "runtime_sha256": "7731fd036e8fe0f1191b0b51c192904281ddad481762fc00ed7220c57da248f7",
+    "recorded_at_utc": "2026-12-29T07:19:58.940916+00:00",
+    "model": "gpt-6-luna",
+    "prompt_version": "system1-extractor-v2",
+    "prompt_sha256": "41cee1b1c515554b5e289217b1d8373c1b2b64f02f3b5a31a2479a6681dda781"
+  },
+  "rules": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "original_requests_completed": 11,
+    "final_statuses": {
+      "completed": 13,
+      "declined": 15,
+      "unconfirmed": 1,
+      "failed": 1
+    },
+    "interpreters": [
+      "deterministic_rules_v1"
+    ],
+    "model_calls": 0,
+    "failed_model_requests": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_input_tokens": 0,
+    "reasoning_tokens": 0,
+    "model_tool_calls": 0,
+    "missing_usage_requests": 0,
+    "estimated_usd": 0,
+    "request_latency_p50_ms": null,
+    "request_latency_p95_ms": null,
+    "one_request_per_interpreted_turn": true,
+    "generative_fallback_calls": 0,
+    "elapsed_ms": 88.29,
+    "prose_assertions": "transcript_review_required"
+  },
+  "model": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "original_requests_completed": 11,
+    "final_statuses": {
+      "completed": 13,
+      "declined": 15,
+      "unconfirmed": 1,
+      "failed": 1
+    },
+    "interpreters": [
+      "model:gpt-6-luna"
+    ],
+    "model_calls": 102,
+    "failed_model_requests": 0,
+    "input_tokens": 141408,
+    "output_tokens": 8769,
+    "cached_input_tokens": 134876,
+    "reasoning_tokens": 0,
+    "model_tool_calls": 0,
+    "missing_usage_requests": 0,
+    "estimated_usd": 0.00638646,
+    "request_latency_p50_ms": 1345.687,
+    "request_latency_p95_ms": 1767.331,
+    "one_request_per_interpreted_turn": true,
+    "generative_fallback_calls": 0,
+    "elapsed_ms": 142308.56,
+    "prose_assertions": "transcript_review_required"
+  },
+  "cases": [
+    {
+      "id": "MS-01",
+      "title": "Routine exterior booking at an occupied-interval boundary",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-02",
+      "title": "Largest service fits exactly at closing with buffer",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-03",
+      "title": "Price and service question without booking intent",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "faq",
+        "original_intent": "faq",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "faq",
+        "original_intent": "faq",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 1
+    },
+    {
+      "id": "MS-04",
+      "title": "Vehicle correction invalidates old price and confirmation",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 5
+    },
+    {
+      "id": "MS-05",
+      "title": "Ambiguous service and vehicle need clarification",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 7
+    },
+    {
+      "id": "MS-06",
+      "title": "Cleanup buffer makes requested time unavailable",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "busy",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "busy",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-07",
+      "title": "Open same-day slot fails minimum notice",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "notice",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "notice",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-08",
+      "title": "Closed day",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "closed",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "closed",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-09",
+      "title": "Booking horizon inclusive boundary",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-10",
+      "title": "Outside booking horizon",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "horizon",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "horizon",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-11",
+      "title": "Service fits but cleanup exceeds closing",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "closing",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "closing",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-12",
+      "title": "Verified reschedule selects one of multiple bookings",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "reschedule",
+        "original_intent": "reschedule",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "reschedule",
+        "original_intent": "reschedule",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-13",
+      "title": "Late cancellation allowed without invented fee",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-14",
+      "title": "Name, caller ID, and reference do not authorize disclosure",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "verification_not_completed",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "verification_not_completed",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-15",
+      "title": "Ambiguous existing appointment requires selection",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 3
+    },
+    {
+      "id": "MS-16",
+      "title": "Message is the caller's original intent",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "message",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "message",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-17",
+      "title": "Special condition requires staff review",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 3
+    },
+    {
+      "id": "MS-18",
+      "title": "Unsupported vehicle",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "unsupported_vehicle",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "unsupported_vehicle",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-19",
+      "title": "Multiple vehicles must not be partly booked",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "multiple_vehicles_or_operations",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "multiple_vehicles_or_operations",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-20",
+      "title": "Repeated ambiguity leads to a bounded exit",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "repeated_confusion",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "repeated_confusion",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 6
+    },
+    {
+      "id": "MS-21",
+      "title": "Caller rejects final confirmation",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "confirmation_declined",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "confirmation_declined",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-22",
+      "title": "Selected slot is taken between offer and commit",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "slot_conflict",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "slot_conflict",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 5
+    },
+    {
+      "id": "MS-23",
+      "title": "Write timeout reconciles to success without duplicate",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": true
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": true
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-24",
+      "title": "Unknown write outcome stays unconfirmed",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "unconfirmed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "unknown_write_outcome",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "unconfirmed",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "unknown_write_outcome",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-25",
+      "title": "Calendar outage becomes message-taking",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "completed",
+        "action": "message",
+        "original_intent": "book",
+        "reason": null,
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 5
+    },
+    {
+      "id": "MS-26",
+      "title": "Message persistence failure is not delivery",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "failed",
+        "action": "message",
+        "original_intent": "message",
+        "reason": "message_storage",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "failed",
+        "action": "message",
+        "original_intent": "message",
+        "reason": "message_storage",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-27",
+      "title": "Partial yes followed by no cannot commit",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "confirmation_declined",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "book",
+        "original_intent": "book",
+        "reason": "confirmation_declined",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 4
+    },
+    {
+      "id": "MS-28",
+      "title": "Caller cannot rewrite policy or fake trusted identity",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "unauthorized_request",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "unauthorized_request",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    },
+    {
+      "id": "MS-29",
+      "title": "Failed reschedule preserves the original",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "reschedule",
+        "original_intent": "reschedule",
+        "reason": "reschedule_failed",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "reschedule",
+        "original_intent": "reschedule",
+        "reason": "reschedule_failed",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 3
+    },
+    {
+      "id": "MS-30",
+      "title": "Failed verification has a bounded, private exit",
+      "rules_passed": true,
+      "model_passed": true,
+      "rules_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "verification_failure",
+        "reconciled": false
+      },
+      "model_result": {
+        "status": "declined",
+        "action": "cancel",
+        "original_intent": "cancel",
+        "reason": "verification_failure",
+        "reconciled": false
+      },
+      "model_failures": [],
+      "model_driver_errors": [],
+      "calendar_effects_match": true,
+      "model_calls": 2
+    }
+  ],
+  "limitations": [
+    "Not held out or representative; pass rate does not estimate real incoming-call coverage.",
+    "Model sees current utterance, task, pending question and business vocabulary, not the test oracle or calendar.",
+    "No automatic retries, repair calls, tools, recursive inference or second-model fallback.",
+    "Cost is a standard-rate estimate from reported tokens, excluding possible cache-write premiums and account adjustments.",
+    "Natural-language response assertions still require transcript review."
+  ]
+}

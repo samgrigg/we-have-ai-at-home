@@ -1,0 +1,34 @@
+[
+  {
+    "case_id": "FRESH-18",
+    "model_turn": 1,
+    "response_id": "resp_071c60614008740b016b343557e70087d29605b38a688782ce",
+    "status": "completed",
+    "reasoning_tokens": 97,
+    "summaries": [],
+    "api_error": null,
+    "error_code": null
+  },
+  {
+    "case_id": "FRESH-18",
+    "model_turn": 2,
+    "response_id": "resp_00a9c888f79b1b39016b34355a0d1c87d0889817c802d0c560",
+    "status": "completed",
+    "reasoning_tokens": 0,
+    "summaries": [],
+    "api_error": null,
+    "error_code": null
+  },
+  {
+    "case_id": "FRESH-21",
+    "model_turn": 1,
+    "response_id": "resp_04e87f62217f426b016b34355b263c87d0858e9ee54a22c49f",
+    "status": "completed",
+    "reasoning_tokens": 83,
+    "summaries": [
+      "**Evaluating FAQ service requirements**\n\nI need to focus on the JSON format for the FAQ service, which has requested information like price, duration, and vehicle type. There\u2019s this combined FAQ service asking about costs for a detailed rental of a minivan. I wonder if the fields needed align with the requirements; maybe the service or vehicle category isn't required? Plus, without a specific service requested, I might not need all the instructions. I\u2019ll check if I need to output a lookup."
+    ],
+    "api_error": null,
+    "error_code": null
+  }
+]

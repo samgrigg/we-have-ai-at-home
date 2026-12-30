@@ -1,0 +1,18 @@
+[
+  {
+    "case_id": "FRESH-18",
+    "model_turn": 1,
+    "thinking": "",
+    "final_content": "",
+    "done_reason": null,
+    "http_status": 402
+  },
+  {
+    "case_id": "FRESH-21",
+    "model_turn": 1,
+    "thinking": "",
+    "final_content": "",
+    "done_reason": null,
+    "http_status": 402
+  }
+]
