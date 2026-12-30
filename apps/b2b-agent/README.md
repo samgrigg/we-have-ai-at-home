@@ -22,6 +22,7 @@ the root file. Private logs remain at root `.local/receptionist-phone`, includin
 `PHONE_LOG_DIR` is relative or commands are launched outside the checkout directory.
 
 See [phone setup](../../docs/bootstrap/maple-street/PHONE-POC.md),
+[Alpha 1 punch list](../../docs/receptionist-alpha-1.md),
 [text harness](../../docs/bootstrap/maple-street/HARNESS.md),
 [pricing](../../docs/receptionist-pricing.md), and
 [onboarding](../../docs/receptionist-onboarding.md).
