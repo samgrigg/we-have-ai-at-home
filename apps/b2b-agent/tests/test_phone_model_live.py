@@ -129,3 +129,48 @@ def test_actual_model_reconfirms_a_corrected_callback_number_before_booking(tmp_
         assert len(app.state.phone.calendar.effects) == 1
         assert call.interpreter.metrics["reasoning_tokens"] == 0
         assert call.interpreter.metrics["failed_requests"] == 0
+
+
+@pytest.mark.parametrize(
+    "correction", ["Change.", "Change it.", "That's wrong.", "Please change the callback number."]
+)
+def test_actual_model_recollects_number_after_correction_without_digits(tmp_path, correction):
+    settings = PhoneSettings(
+        public_base_url=PUBLIC,
+        account_sid=ACCOUNT,
+        auth_token=TOKEN,
+        phone_number=NUMBER,
+        log_dir=tmp_path,
+    )
+    app = create_app(settings)
+    with TestClient(app) as client:
+        response = post(client, "/voice/incoming")
+        response = post(
+            client,
+            action(response),
+            SpeechResult="I'm Casey Park, 202-555-0105. "
+            "Exterior for my sedan, routine dirt, January 9 at 1 p.m.",
+        )
+        call = app.state.phone.sessions[CALL].call
+        assert call.reply.kind == "confirm_phone"
+        spoken = " ".join(xml(response).itertext())
+        assert "plus" not in spoken.lower() and "+1" not in spoken
+        assert "".join(char for char in spoken if char.isdigit()) == "2025550105"
+        response = post(client, action(response), SpeechResult=correction)
+        assert call.reply.kind == "ask_phone"
+        assert call.task == "book"
+        assert "callback_phone" not in call.slots
+        assert call.slots["date"] == "2027-01-09"
+        assert call.slots["time"] == "13:00"
+        response = post(client, action(response), SpeechResult="202-555-0106")
+        assert call.reply.kind == "confirm_phone"
+        assert call.reply.facts["callback_phone"] == "+12025550106"
+        response = confirm_number(client, response)
+        assert call.reply.kind == "confirm_booking"
+        assert call.reply.facts["phone"] == "+12025550106"
+        assert app.state.phone.calendar.effects == []
+        post(client, action(response), SpeechResult="Yes, book it.")
+        assert len(app.state.phone.calendar.effects) == 1
+        assert app.state.phone.calendar.effects[0]["after"]["phone"] == "+12025550106"
+        assert call.interpreter.metrics["reasoning_tokens"] == 0
+        assert call.interpreter.metrics["failed_requests"] == 0

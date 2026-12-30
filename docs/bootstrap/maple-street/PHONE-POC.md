@@ -96,9 +96,11 @@ Google account, or outbound Twilio API calls.
 
 ## First calls
 
-After collecting a callback number, the phone agent reads its digits and asks for
-confirmation. Say yes only if the number is correct, or supply a replacement. Number
-approval is separate from the later appointment confirmation.
+After collecting a callback number, the phone agent reads its ten US digits and asks for
+confirmation. Callers do not need to supply the assumed country code, and it is not spoken
+in the readback. Say yes only if the number is correct, supply a replacement, or say
+“Change” to have it ask for the number again. Number approval is separate from the later
+appointment confirmation. Stored numbers retain their normalized `+1` prefix for integrations.
 
 The test clock is frozen at **January 5, 2027, 8 a.m. America/Chicago**, matching the
 fixtures. The greeting announces it. “Tomorrow” means January 6, 2027, not the day

@@ -50,6 +50,9 @@ def test_phone_confirmation_does_not_authorize_the_booking(config, fixtures):
     assert call.reply.kind == "confirm_phone"
     assert call.reply.facts["callback_phone"] == "+12025550105"
     assert "2 0 2" in call.reply.text and "0 1 0 5" in call.reply.text
+    assert "plus" not in call.reply.text.lower()
+    assert "+1" not in call.reply.text
+    assert "".join(char for char in call.reply.text if char.isdigit()) == "2025550105"
     call.receive("Yes, that's correct.")
     assert call.reply.kind == "confirm_booking"
     assert call.verified_id is None
@@ -92,6 +95,84 @@ def test_number_correction_needs_its_own_readback_and_confirmation(config, fixtu
     call.receive("Yes.")
     assert call.reply.kind == "confirm_booking"
     assert call.reply.facts["phone"] == "+12025550107"
+    assert calendar.effects == []
+
+
+@pytest.mark.parametrize(
+    "correction",
+    [
+        "Change.",
+        "Change it.",
+        "That's wrong.",
+        "That's not correct.",
+        "Please change the callback number.",
+    ],
+)
+def test_callback_correction_without_digits_recollects_only_the_number(
+    config, fixtures, correction
+):
+    call, calendar, _ = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive(
+        "I'm Casey Park, 202-555-0105. Exterior for my sedan, routine dirt, January 9 at 1 p.m."
+    )
+    call.receive(correction)
+    assert call.reply.kind == "ask_phone"
+    assert call.task == "book"
+    assert call.result is None
+    assert call.confirmed_callback_phone is None
+    assert call.slots == {
+        "name": "Casey Park",
+        "service_id": "exterior",
+        "vehicle_category": "standard",
+        "condition": "routine_cleaning",
+        "date": "2027-01-09",
+        "time": "13:00",
+        "selected_start": "2027-01-09T13:00:00-06:00",
+    }
+    call.receive("202-555-0106")
+    assert call.reply.kind == "confirm_phone"
+    assert call.reply.facts["callback_phone"] == "+12025550106"
+    assert calendar.effects == []
+    call.receive("Yes.")
+    assert call.reply.kind == "confirm_booking"
+    assert call.reply.facts["phone"] == "+12025550106"
+    assert calendar.effects == []
+    call.receive("Yes, book it.")
+    assert len(calendar.effects) == 1
+    assert calendar.effects[0]["after"]["phone"] == "+12025550106"
+
+
+@pytest.mark.parametrize(
+    "text,pending",
+    [
+        ("Change.", "welcome"),
+        ("Change.", "confirm_booking"),
+        ("Change my appointment to January 10.", "confirm_phone"),
+    ],
+)
+def test_phone_number_correction_does_not_override_appointment_change_intent(
+    config, fixtures, text, pending
+):
+    from receptionist.interpret import RuleInterpreter
+
+    parsed = RuleInterpreter(config).interpret(
+        text, task="book", pending=pending, now=datetime.fromisoformat(fixtures["clock"]["now"])
+    )
+    assert parsed.intent == "reschedule"
+    assert not parsed.negative
+    assert not parsed.affirmative
+
+
+def test_message_callback_readback_omits_assumed_country_code(config, fixtures):
+    call, calendar, messages = new_call(config, fixtures, confirm_callback_phone=True)
+    call.receive("Leave a message for staff. I'm Casey Park, 202-555-0105. Please call me.")
+    assert call.reply.kind == "confirm_phone"
+    call.receive("Yes.")
+    assert call.reply.kind == "confirm_message"
+    assert "+1" not in call.reply.text
+    assert "plus" not in call.reply.text.lower()
+    assert "2 0 2, 5 5 5, 0 1 0 5" in call.reply.text
+    assert call.reply.facts["callback_phone"] == "+12025550105"
     assert calendar.effects == []
 
 

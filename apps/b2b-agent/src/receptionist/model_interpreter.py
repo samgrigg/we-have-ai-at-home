@@ -13,7 +13,7 @@ from .interpret import Interpretation, InterpretationError
 from .paths import environment_values
 
 DEFAULT_MODEL = "gpt-6-luna"
-PROMPT_VERSION = "system1-extractor-v6"
+PROMPT_VERSION = "system1-extractor-v7"
 # Standard short-context token rates, verified against the official model page.
 # Estimates exclude any provider cache-write premiums or account-specific adjustments.
 RATES = {"gpt-6-luna": {"input": 0.10, "cached_input": 0.01, "output": 0.50}}
@@ -45,6 +45,13 @@ is true and affirmative is false. Neither flag is true for an unresolved correct
 When confirm_phone is pending, yes/no refers only to the callback number, never a booking
 or identity verification. Extract a corrected number if supplied; a correction is not
 approval of the old number. Repeating a number alone is not affirmative permission.
+At confirm_phone, a request to correct/re-enter the number without replacement digits
+(e.g. "Change", "change it", "that's wrong", "that's not correct") rejects the current
+number: negative=true, affirmative=false, intent=null, and no callback_phone field.
+This is a definite rejection of the readback, not an unresolved correction or a request
+to reschedule an appointment. If replacement digits are supplied, extract the new number;
+it still needs its own readback and approval. A request to change an appointment remains
+a reschedule intent; do not apply the phone-number rule to other pending questions.
 
 When an unavailable-slot offer is pending, distinguish ending/deferring this interaction
 from actively selecting another date. A first-person declaration of a future attempt on

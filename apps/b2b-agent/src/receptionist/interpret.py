@@ -86,6 +86,15 @@ class RuleInterpreter:
         elif re.search(r"\b(book|get|want|exterior|interior|full detail|wash)\b", lower):
             result.intent = "book"
 
+        if pending == "confirm_phone" and re.fullmatch(
+            r"(?:please )?change(?: it| (?:the |my )?(?:callback |phone )?number)?(?: please)?"
+            r"|(?:that's|that is|it's|it is) (?:wrong|not correct|incorrect)",
+            lower.strip(" .!?"),
+        ):
+            # Reject only this number readback, without changing the appointment task.
+            result.intent = None
+            result.negative, result.affirmative = True, False
+
         if re.search(r"\b(both|two vehicles|two cars|recurring|every week)\b", lower):
             result.handoff = (
                 "multiple_vehicles_or_operations"

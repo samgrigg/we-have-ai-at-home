@@ -11,6 +11,12 @@ from .interpret import InterpretationError, RuleInterpreter
 from .policy import SchedulingPolicy
 
 
+def _spoken_phone(phone):
+    """Read the ten US digits individually; the stored +1 country code is assumed."""
+    digits = phone[2:]
+    return ", ".join(" ".join(part) for part in [digits[:3], digits[3:6], digits[6:]])
+
+
 @dataclass
 class Reply:
     kind: str
@@ -364,12 +370,9 @@ class Receptionist:
             and phone
             and phone != self.confirmed_callback_phone
         ):
-            # Read individual digits, not a long number that TTS might pronounce as a quantity.
-            digits = phone[2:]
-            spoken = ", ".join(" ".join(part) for part in [digits[:3], digits[3:6], digits[6:]])
             return self._say(
                 "confirm_phone",
-                f"I heard plus 1, {spoken}. Is that callback number correct?",
+                f"I heard {_spoken_phone(phone)}. Is that callback number correct?",
                 callback_phone=phone,
                 missing_field="callback_phone_confirmation",
             )
@@ -380,7 +383,7 @@ class Receptionist:
             return self._say(
                 "confirm_message",
                 f"Message for staff from {self.slots['name']}, "
-                f"callback {self.slots['callback_phone']}: "
+                f"callback {_spoken_phone(self.slots['callback_phone'])}: "
                 f"{self.slots['brief_message'].rstrip('. ')}. Is that correct to save?",
                 name=self.slots["name"],
                 callback_phone=self.slots["callback_phone"],

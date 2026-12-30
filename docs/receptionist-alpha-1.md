@@ -26,8 +26,10 @@ workflows. These are implementation tasks, not claims that integrations already 
   speech cutoff, interruption and recovery through actual telephone calls.
 - [ ] Investigate final speech callbacks that fail to arrive even when interim transcripts
   contain the answer. Keep interim text log-only; it must not authorize a write.
-- [ ] Retain callback-number readback and explicit approval. Make “change”/“that's wrong”
+- [x] Retain callback-number readback and explicit approval. Make “change”/“that's wrong”
   ask for a replacement number, and test misheard digits and repeated corrections.
+  Read back ten US digits, assuming the country code. See the
+  [correction verification](bootstrap/maple-street/results/CALLBACK-CORRECTION.md).
 - [ ] Retain known context during clarification; ask only for missing or corrected details.
 - [ ] Move beyond trial restrictions and verify a complete end-to-end call. The latest
   call stopped before the final service answer reached the handler; its cause is unconfirmed.
