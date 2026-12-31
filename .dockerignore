@@ -15,3 +15,5 @@ experiments
 docs/superpowers
 docs/bootstrap/maple-street/results
 dist
+
+apps/bridget/calendars.toml

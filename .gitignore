@@ -8,3 +8,6 @@ __pycache__/
 .uv-cache/
 dist/
 .local/
+
+# Private household calendar IDs and member identity mapping.
+/apps/bridget/calendars.toml

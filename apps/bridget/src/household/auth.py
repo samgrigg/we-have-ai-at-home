@@ -19,9 +19,11 @@ class OAuthAccessLogFilter(logging.Filter):
     def filter(self, record):
         if isinstance(record.args, tuple) and len(record.args) >= 3:
             path = record.args[2]
-            if isinstance(path, str) and path.startswith("/auth/callback?"):
+            if isinstance(path, str) and path.startswith(
+                ("/auth/callback?", "/auth/calendar/callback?")
+            ):
                 args = list(record.args)
-                args[2] = "/auth/callback"
+                args[2] = path.split("?", 1)[0]
                 record.args = tuple(args)
         return True
 

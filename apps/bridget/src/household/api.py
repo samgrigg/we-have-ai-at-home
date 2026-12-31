@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from household.access import require_conversation
 from household.auth import COOKIE, configure_auth
+from household.calendar import configure_calendar_routes
 from household.config import Settings
 from household.db import Database
 from household.groceries import configure_grocery_routes
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None):
     app.state.settings = settings
     auth = configure_auth(app, db, settings)
     authenticated = Depends(auth.current)
+    configure_calendar_routes(app, db, auth, settings)
     app.state.kroger = KrogerClient(
         settings.kroger_client_id, settings.kroger_client_secret, settings.kroger_location_id
     )

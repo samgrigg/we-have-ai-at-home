@@ -159,7 +159,8 @@ Use direct PostgreSQL connections or session pooling, never transaction pooling.
 its replacement is a separate change requiring compatible client settings and evals.
 Successful jobs record token usage. Optional `INPUT_USD_PER_MILLION` and
 `OUTPUT_USD_PER_MILLION` worker settings enable an approximate cost estimate.
-Voice, calendars, SMS, allowance and multiple households remain outside this increment.
+Voice, SMS, allowance and multiple households remain outside this increment.
+Read-only calendar agendas and time suggestions are now available; see the scheduling section below.
 
 
 ## Recipe links (POV)
@@ -279,3 +280,32 @@ Gidget, Alice from The Brady Bunch and Rosie from The Jetsons: cream, appliance
 blue, teal, restrained coral and rounded controls. Television artwork and character
 likenesses are not shipped with the app. Meal planning, homework and pantry
 inventory remain future work.
+
+
+## Household calendars and scheduling
+
+Bridget's calendar configuration is the ignored **`apps/bridget/calendars.toml`**,
+with a checked-in [synthetic example](calendars.example.toml). It lists the main
+family calendar and each member's individual calendar, with names, ownership,
+descriptions, time zones, enabled flags and agenda/search/availability uses.
+
+Everyone in Family chat can see everyone's configured event details. The same
+calendar data is available in personal chats; personal conversation histories stay
+private. “My” calendar requests resolve to the authenticated member, and household
+requests can check everyone. Calendars remain read-only.
+
+Edit the TOML, validate/apply it, then refresh via [My schedule](http://localhost:8001/schedule):
+
+```sh
+.venv/bin/python -m household.calendar_registry validate apps/bridget/calendars.toml
+.venv/bin/python -m household.calendar_registry apply apps/bridget/calendars.toml
+```
+
+Apply additive migration 007 and rebuild API/worker before using the registry.
+The runtime registry and shared 90-day event snapshot are separate database records;
+configuration changes invalidate the cache, and reads require freshness within 15
+minutes. OAuth credentials/tokens are separate from configuration; tokens are discarded
+after refresh. The legacy per-user selections remain private when no registry is set.
+
+See [calendar registry metadata and policy](../../docs/bridget-calendar-registry.md)
+and [scheduling setup, limits and tests](../../docs/bridget-scheduling.md).

@@ -1,0 +1,94 @@
+# Bridget household calendar registry. No OAuth credentials or event data.
+version = 1
+timezone = "America/Denver"
+sharing = "family_details"
+
+[[members]]
+key = "sam"
+name = "Sam"
+email = "member0@example.com"
+
+[[members]]
+key = "katie"
+name = "Katie"
+email = "member1@example.com"
+
+[[members]]
+key = "audrey"
+name = "Audrey"
+email = "member2@example.com"
+
+[[members]]
+key = "robbie"
+name = "Robbie"
+email = "member3@example.com"
+
+[[members]]
+key = "cj"
+name = "CJ"
+email = "member4@example.com"
+
+[[calendars]]
+key = "family"
+google_calendar_id = "family@group.calendar.google.com"
+name = "Family"
+kind = "family"
+description = "Main family calendar (Sam & Katie)."
+timezone = "UTC"
+enabled = true
+use_for = ["agenda", "search", "availability"]
+
+[[calendars]]
+key = "sam"
+google_calendar_id = "sam@group.calendar.google.com"
+name = "Sam"
+kind = "individual"
+owner_member = "sam"
+description = "Sam's individual calendar."
+timezone = "America/Denver"
+enabled = true
+use_for = ["agenda", "search", "availability"]
+
+[[calendars]]
+key = "katie"
+google_calendar_id = "katie@group.calendar.google.com"
+name = "Katie"
+kind = "individual"
+owner_member = "katie"
+description = "Katie's individual calendar."
+timezone = "America/Denver"
+enabled = true
+use_for = ["agenda", "search", "availability"]
+
+[[calendars]]
+key = "audrey"
+google_calendar_id = "audrey@group.calendar.google.com"
+name = "Audrey"
+kind = "individual"
+owner_member = "audrey"
+description = "Audrey's individual calendar."
+timezone = "America/Denver"
+enabled = true
+use_for = ["agenda", "search", "availability"]
+
+[[calendars]]
+key = "robbie"
+google_calendar_id = "robbie@group.calendar.google.com"
+name = "Robbie"
+kind = "individual"
+owner_member = "robbie"
+description = "Robbie's individual calendar."
+timezone = "America/Denver"
+enabled = true
+use_for = ["agenda", "search", "availability"]
+
+[[calendars]]
+key = "cj"
+google_calendar_id = "cj@group.calendar.google.com"
+name = "CJ"
+kind = "individual"
+owner_member = "cj"
+description = "CJ's individual calendar."
+timezone = "America/Denver"
+enabled = true
+use_for = ["agenda", "search", "availability"]

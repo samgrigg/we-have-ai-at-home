@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My schedule · Bridget</title><link rel="stylesheet" href="/static/style.css"><script src="/static/schedule.js" defer></script></head>
+<body><header class="app-header"><a class="brand" href="/">bridget.</a><span>My schedule</span></header>
+<main class="app-shell"><section class="list-card"><h1>A little room in your day.</h1>
+<p>Find time or ask Bridget what’s on today using your selected Google calendars. Household registry calendars are shared in personal and Family chat. Suggestions do not reserve time.</p>
+<p id="calendar-status" role="status">Checking your calendar…</p>
+<section id="calendar-selection"><p><label for="family-calendar">Shared family calendar ID (optional)</label><br><input id="family-calendar" type="text" maxlength="1024" autocomplete="off" placeholder="Calendar ID from Google Calendar settings"></p>
+<p><label for="personal-calendar">Additional personal calendar ID (optional)</label><br><input id="personal-calendar" type="text" maxlength="1024" autocomplete="off" placeholder="For a separately named personal calendar"></p>
+<p>Primary calendar is always included. Add family or personal Calendar IDs, then connect / refresh to apply. Clear an optional field and refresh to remove that calendar.</p>
+</section>
+<section id="calendar-registry" hidden><h2>Household calendar registry</h2><p id="registry-policy"></p><ul id="registry-calendars"></ul><p>Configured in apps/bridget/calendars.toml. Apply registry changes with the calendar registry command, then refresh.</p></section>
+<button id="connect" class="primary">Connect / refresh Google calendar</button> <button id="disconnect">Delete my snapshot</button>
+<p>Refresh through Google before each planning session. Snapshots expire for suggestions after 15 minutes. Snapshots include event titles and times through the next 90 days for agenda reads and event search. No Google tokens are saved.</p>
+<form id="schedule-form"><p><label>From <input id="start" type="datetime-local" required></label></p><p><label>Until <input id="end" type="datetime-local" required></label></p>
+<p><label>Duration (minutes) <input id="duration" type="number" min="15" max="480" value="60" required></label></p>
+<p><label>Day starts (hour, in calendar time zone) <input id="day-start" type="number" min="0" max="23" value="9" required></label></p>
+<p><label>Day ends (hour, in calendar time zone) <input id="day-end" type="number" min="1" max="24" value="17" required></label></p>
+<p id="local-zone"></p><button class="primary" type="submit">Suggest times</button></form>
+<p id="schedule-notice" role="status" aria-live="polite"></p><ul id="suggestions"></ul>
+<p>You can also ask for times in a personal chat with Bridget. With the household registry, Family chat can read everyone’s event details.</p><a href="/">Back to Bridget</a></section></main></body></html>

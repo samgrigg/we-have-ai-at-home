@@ -11,9 +11,38 @@ from joserfc.jwk import RSAKey
 
 
 @pytest.mark.parametrize(
-    "invalid", [None, "nonce", "audience", "issuer", "expired", "signature", "state"]
+    "calendar,invalid",
+    [
+        (calendar, invalid)
+        for calendar in [False, True, "shared", "personal_shared", "registry"]
+        for invalid in [
+            None,
+            "nonce",
+            "audience",
+            "issuer",
+            "expired",
+            "signature",
+            "state",
+            "subject",
+            "scope",
+        ]
+    ]
+    + [
+        ("registry", invalid)
+        for invalid in ["calendar_access", "registry_changed", "registry_changed_during_fetch"]
+    ],
 )
-def test_real_oidc_validation_with_controlled_google_endpoints(app, invalid):
+def test_real_oidc_validation_with_controlled_google_endpoints(app, invalid, calendar):
+    if invalid in {"subject", "scope"} and not calendar:
+        pytest.skip("Calendar-specific permission and account binding checks")
+    if calendar == "registry":
+        from household.calendar_registry import apply_registry
+        from household.db import Database
+        from test_calendar_registry import config
+
+        registry_config = config()
+        registry_db = Database(app.state.settings.database_url)
+        apply_registry(registry_db, registry_config, app.state.settings.family_emails)
     key = RSAKey.generate_key(parameters={"kid": "test-key"})
     authorization = {}
     exchanged = []
@@ -33,6 +62,32 @@ def test_real_oidc_validation_with_controlled_google_endpoints(app, invalid):
             )
         if url.endswith("/certs"):
             return httpx2.Response(200, json={"keys": [key.as_dict()]})
+        if calendar == "registry" and url.startswith(
+            "https://www.googleapis.com/calendar/v3/calendars/"
+        ):
+            from urllib.parse import unquote
+
+            calendar_id = unquote(url.split("/calendars/", 1)[1].split("/events", 1)[0])
+            assert calendar_id in {c.google_calendar_id for c in registry_config.calendars}
+            if invalid == "calendar_access":
+                return httpx2.Response(403, json={"error": "unreadable calendar"})
+            if invalid == "registry_changed_during_fetch":
+                registry_config.calendars[0].description = "Changed during provider read"
+                apply_registry(registry_db, registry_config, app.state.settings.family_emails)
+            return httpx2.Response(200, json={"timeZone": "America/Denver", "items": []})
+        if url.startswith("https://www.googleapis.com/calendar/v3/calendars/primary/events?"):
+            assert request.method == "GET"
+            return httpx2.Response(200, json={"timeZone": "America/Denver", "items": []})
+        if url.startswith(
+            "https://www.googleapis.com/calendar/v3/calendars/family%40group.calendar.google.com/events?"
+        ):
+            return httpx2.Response(200, json={"timeZone": "UTC", "summary": "Family", "items": []})
+        if url.startswith(
+            "https://www.googleapis.com/calendar/v3/calendars/personal%40group.calendar.google.com/events?"
+        ):
+            return httpx2.Response(
+                200, json={"timeZone": "America/Denver", "summary": "Sam", "items": []}
+            )
         assert url == "https://oauth2.googleapis.com/token"
         params = parse_qs(request.content.decode())
         exchanged.append(params)
@@ -55,6 +110,8 @@ def test_real_oidc_validation_with_controlled_google_endpoints(app, invalid):
             "email_verified": True,
             "name": "Member 0",
         }
+        if invalid == "subject":
+            claims["sub"] = "different-google-account"
         if invalid == "nonce":
             claims["nonce"] = "wrong"
         if invalid == "audience":
@@ -74,24 +131,92 @@ def test_real_oidc_validation_with_controlled_google_endpoints(app, invalid):
                 "token_type": "Bearer",
                 "expires_in": 600,
                 "id_token": token,
+                "scope": "openid email profile"
+                if invalid == "scope"
+                else "openid email profile https://www.googleapis.com/auth/calendar.events.readonly",
             },
         )
 
-    app.state.oauth.google.client_kwargs["transport"] = httpx2.MockTransport(endpoint)
+    provider = app.state.calendar_google if calendar else app.state.oauth.google
+    provider.client_kwargs["transport"] = httpx2.MockTransport(endpoint)
     with TestClient(app, base_url="http://localhost:8001") as c:
-        login = c.get("/auth/login", follow_redirects=False)
-        assert login.status_code == 302
-        authorization.update(parse_qs(urlsplit(login.headers["location"]).query))
+        if calendar:
+            from household.auth import COOKIE
+
+            user = app.state.auth.enroll(
+                {"sub": "google-0", "email": "member0@example.com", "email_verified": True}
+            )
+            session = app.state.auth.new_session(user["id"])
+            c.cookies.set(COOKIE, session)
+            c.headers.update(
+                {"Origin": "http://localhost:8001", "X-CSRF-Token": app.state.auth.csrf(session)}
+            )
+            login = (
+                c.post(
+                    "/api/calendar/connect",
+                    json={
+                        "family_calendar_id": "family@group.calendar.google.com",
+                        **(
+                            {"personal_calendar_id": "personal@group.calendar.google.com"}
+                            if calendar == "personal_shared"
+                            else {}
+                        ),
+                    },
+                )
+                if calendar in {"shared", "personal_shared"}
+                else c.post("/api/calendar/connect")
+            )
+            assert login.status_code == 200
+            location = login.json()["url"]
+        else:
+            login = c.get("/auth/login", follow_redirects=False)
+            assert login.status_code == 302
+            location = login.headers["location"]
+        authorization.update(parse_qs(urlsplit(location).query))
         assert authorization["code_challenge_method"] == ["S256"]
-        assert set(authorization["scope"][0].split()) == {"openid", "email", "profile"}
+        expected_scopes = {"openid", "email", "profile"}
+        if calendar:
+            expected_scopes.add("https://www.googleapis.com/auth/calendar.events.readonly")
+        assert set(authorization["scope"][0].split()) == expected_scopes
         state = "wrong-state" if invalid == "state" else authorization["state"][0]
-        callback = c.get(f"/auth/callback?code=fixture-code&state={state}", follow_redirects=False)
+        path = "/auth/calendar/callback" if calendar else "/auth/callback"
+        if invalid == "registry_changed":
+            registry_config.calendars[0].description = "Changed before callback"
+            apply_registry(registry_db, registry_config, app.state.settings.family_emails)
+        callback = c.get(f"{path}?code=fixture-code&state={state}", follow_redirects=False)
         if invalid:
             assert callback.status_code == 400
-            assert c.get("/api/me").status_code == 401
+            if calendar:
+                expected_status = {"connected": False}
+                if calendar == "registry":
+                    expected_status["registry_configured"] = True
+                assert c.get("/api/calendar").json() == expected_status
+            else:
+                assert c.get("/api/me").status_code == 401
         else:
             assert callback.status_code == 303
-            assert c.get("/api/me").json()["display_name"] == "Member 0"
-            assert "HttpOnly" in callback.headers["set-cookie"]
+            if calendar:
+                status = c.get("/api/calendar").json()
+                assert status["connected"]
+                assert len(status["calendars"]) == (
+                    6
+                    if calendar == "registry"
+                    else 3
+                    if calendar == "personal_shared"
+                    else 2
+                    if calendar == "shared"
+                    else 1
+                )
+                assert status["family_calendar_id"] == (
+                    "family@group.calendar.google.com"
+                    if calendar in {"shared", "personal_shared"}
+                    else None
+                )
+                assert status["personal_calendar_id"] == (
+                    "personal@group.calendar.google.com" if calendar == "personal_shared" else None
+                )
+            else:
+                assert c.get("/api/me").json()["display_name"] == "Member 0"
+                assert "HttpOnly" in callback.headers["set-cookie"]
         if invalid == "state":
             assert not exchanged

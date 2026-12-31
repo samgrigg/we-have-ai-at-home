@@ -10,6 +10,11 @@ Two applications share this repository and a uv workspace lockfile:
 Each app owns its dependencies, tests, environment example and Dockerfile. No shared
 runtime package is introduced until there is code both apps actually need.
 
+Current family scheduling work is in **Bridget**: the private read-only
+[calendar registry](docs/bridget-calendar-registry.md) and
+[scheduling harness](docs/bridget-scheduling.md). The B2B receptionist
+remains a separate app.
+
 ## Development
 
 Run from the repository root:
